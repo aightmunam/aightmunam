@@ -1,7 +1,9 @@
 # Hi, I'm Munam 👋
 
-Senior software engineer who loves system design: how the pieces fit, where
-they break, and what it costs to change them later. Lately I'm working out **how much of the work people
+*Senior software engineer. System design nerd. Figuring out how much of our work agents can do.*
+
+I love system design: how the pieces fit, where they break, and what it costs
+to change them later. Lately I'm working out **how much of the work people
 do by hand agents can do instead, and what it takes to trust them with it.**
 Not just code: triage, QA, audits, the report nobody wants to write.
 
