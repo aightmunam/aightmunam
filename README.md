@@ -3,16 +3,19 @@
 *Senior software engineer. System design nerd. Figuring out how much of our work agents can do.*
 
 I love system design: how the pieces fit, where they break, and what it costs
-to change them later. Lately I'm working out **how much of the work people
-do by hand agents can do instead, and what it takes to trust them with it.**
+to change them later. Lately I'm working out **how much of the work people do
+by hand agents can do instead, and what it takes to trust them with it.**
 Not just code: triage, QA, audits, the report nobody wants to write.
 
-What I've learned so far:
+## Opinions I hold (for now)
 
-- **Automate the boring, repeated work first.**
-- **Write the process down, not the prompt.** Workflows become skills.
-- **Fix mistakes in the structure.** A hook or a check beats a longer prompt.
-- **Proof over claims.** "Done" needs evidence, not the agent's word.
+- **Agents read synonyms as different things.** One word for one meaning, one
+  instruction per sentence. Vague prose gives vague behaviour.
+- **Writing skills is easy. Choosing which one runs is hard.**
+- **Approval prompts train people to click yes.** Agents should ask only before
+  what they can't undo.
+- **Never let an agent grade its own work.** Its mistakes sound as confident
+  as its findings.
 
 More in my [talk](https://github.com/aightmunam/claude-code-harness-engineering-talk) and [dotfiles](https://github.com/aightmunam/dotfiles).
 
@@ -20,4 +23,6 @@ More in my [talk](https://github.com/aightmunam/claude-code-harness-engineering-
 and how system design changes when agents are part of the system.
 Also learning German (I built [offline study apps](https://github.com/aightmunam/study-apps) for my exams).
 
-<sub>Python · Django · FastAPI · Postgres · GCP · Terraform · Go</sub>
+<sub>Python · Django · FastAPI · Postgres · GCP · Terraform · Go · still stumbling my way through life, now with better tooling</sub>
+
+[LinkedIn](https://www.linkedin.com/in/munam-malik/)
