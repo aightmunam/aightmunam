@@ -2,10 +2,9 @@
 
 *Senior software engineer. System design nerd. Figuring out how much of our work agents can do.*
 
-I love system design: how the pieces fit, where they break, and what it costs
-to change them later. Lately I'm working out **how much of the work people do
-by hand agents can do instead, and what it takes to trust them with it.**
-Not just code: triage, QA, audits, the report nobody wants to write.
+On the design side: how the pieces fit, where they break, and what it costs to
+change them later. On the agent side: what it takes to trust them with real
+work. Not just code: triage, QA, audits, the report nobody wants to write.
 
 ## Opinions I hold (for now)
 
