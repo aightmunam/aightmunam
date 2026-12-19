@@ -16,6 +16,10 @@ Not just code: triage, QA, audits, the report nobody wants to write.
   what they can't undo.
 - **Never let an agent grade its own work.** Its mistakes sound as confident
   as its findings.
+- **Two failed fixes means the premise is wrong.** Stop tweaking and question
+  the approach.
+- **Context is the bottleneck, not intelligence.** Long tasks survive on written
+  handoffs, not on longer chats.
 
 More in my [talk](https://github.com/aightmunam/claude-code-harness-engineering-talk) and [dotfiles](https://github.com/aightmunam/dotfiles).
 
