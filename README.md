@@ -1,6 +1,7 @@
 # Hi, I'm Munam 👋
 
-Backend engineer (Python, GCP). I'm working out **how much of the work people
+Senior software engineer who loves system design: how the pieces fit, where
+they break, and what it costs to change them later. Lately I'm working out **how much of the work people
 do by hand agents can do instead, and what it takes to trust them with it.**
 Not just code: triage, QA, audits, the report nobody wants to write.
 
@@ -13,7 +14,8 @@ What I've learned so far:
 
 More in my [talk](https://github.com/aightmunam/claude-code-harness-engineering-talk) and [dotfiles](https://github.com/aightmunam/dotfiles).
 
-**In 2026 I'm exploring** unattended agents, multi-agent orchestration and evals.
+**In 2026 I'm exploring** unattended agents, multi-agent orchestration, evals,
+and how system design changes when agents are part of the system.
 Also learning German (I built [offline study apps](https://github.com/aightmunam/study-apps) for my exams).
 
 <sub>Python · Django · FastAPI · Postgres · GCP · Terraform · Go</sub>
