@@ -20,7 +20,13 @@ work. Not just code: triage, QA, audits, the report nobody wants to write.
 - **Context is the bottleneck, not intelligence.** Long tasks survive on written
   handoffs, not on longer chats.
 
-More in my [talk](https://github.com/aightmunam/claude-code-harness-engineering-talk) and [dotfiles](https://github.com/aightmunam/dotfiles).
+Tools I've built for this:
+- [rig](https://github.com/aightmunam/rig): runs one copy of an app per git
+  worktree, so parallel agents can each launch, test and prove their change
+  without clashing.
+- [dotfiles](https://github.com/aightmunam/dotfiles): one shared harness for
+  Claude Code, Codex and Gemini CLI.
+- [Shipping with Claude Code](https://github.com/aightmunam/claude-code-harness-engineering-talk): a talk on all of the above.
 
 **In 2026 I'm exploring** unattended agents, multi-agent orchestration, evals,
 and how system design changes when agents are part of the system.
