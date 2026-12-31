@@ -53,6 +53,32 @@ TRUCK_PAINT = {
     "k": SOOT,
     "s": CHROME,
 }
+POSTER_RED = "#c22a26"
+HELMET = (  # The left half and the middle. The right half mirrors it.
+    "....kkkk",
+    "...khkkk",
+    "..khkkkk",
+    "..khkkkk",
+    ".kkkkkkk",
+    ".kggggkk",
+    ".kreeegk",
+    ".kkeeekk",
+    ".kkkkkgg",
+    "kkkkkgks",
+    "kkkkgsks",
+    "kkkgksks",
+    "kkkkgggg",
+    "kk.kkkkk",
+    "k...kkkk",
+)
+HELMET_PAINT = {
+    "k": "#14121a",
+    "h": "#6d7488",
+    "g": "#4a4f60",
+    "e": POSTER_RED,
+    "r": "#7c1614",
+    "s": "#b9c2cc",
+}
 CENTER, VOID, PUPIL = "#f3e4c8", "#241a2c", "#14121a"
 SPIRAL = (0.55, RUST), (0.9, "#e9a04e"), (1.1, "#f0d9b0"), (1.6, "#5b2740")
 
@@ -64,10 +90,10 @@ def frames(room: Canvas) -> None:
         frame(s, x, y, w, h)
 
 
-def night_print(s: Layer, x: int, y: int) -> None:
-    """The dark paper that two of the prints share."""
+def paper(s: Layer, x: int, y: int, color: str) -> None:
+    """The paper of a small print, with a thin dark edge."""
     s.rect(x, y, 24, 19, "#1d1b1b")
-    s.rect(x + 1, y + 1, 22, 17, NIGHT_PAPER)
+    s.rect(x + 1, y + 1, 22, 17, color)
 
 
 def zeppelin_print(room: Canvas) -> None:
@@ -94,22 +120,18 @@ def zeppelin_print(room: Canvas) -> None:
     room.cast(s)
 
 
-def d20_print(room: Canvas) -> None:
-    """Role-playing games: a d20."""
+def star_wars_print(room: Canvas) -> None:
+    """Star Wars: a black helmet on red."""
     s = room.layer()
-    night_print(s, 168, 11)
-    for row, half in enumerate((1, 3, 5, 6, 6, 6, 6, 6, 6, 5, 3, 1)):
-        s.rect(180 - half, 14 + row, half * 2, 1, TERRACOTTA)
-    for row in range(7):
-        s.rect(180 - row // 2 - 1, 16 + row, row // 2 * 2 + 2, 1, "#f3cfc4")
-    s.text(177, 18, "20", "#5a2a1a")
+    paper(s, 168, 11, POSTER_RED)
+    s.art(172, 13, [half + half[-2::-1] for half in HELMET], HELMET_PAINT)
     room.cast(s)
 
 
 def rocket_print(room: Canvas) -> None:
     """Science fiction: a rocket leaving a ringed planet."""
     s = room.layer()
-    night_print(s, 195, 11)
+    paper(s, 195, 11, NIGHT_PAPER)
     for x, y in ((198, 14), (203, 26), (214, 25), (216, 18), (207, 13), (199, 21)):
         s.dot(x, y, IVORY)
     s.disc(204, 21, 3.4, 3.4, TERRACOTTA)

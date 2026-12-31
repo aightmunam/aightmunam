@@ -24,7 +24,6 @@ class Activity(StrEnum):
     READ = auto()
     WORKOUT = auto()
     YOGA = auto()
-    FOOTBALL = auto()
     MUSIC = auto()
     CONSOLE = auto()
     PC = auto()
@@ -39,8 +38,7 @@ WEEKDAY = {
     9: Activity.CODE,
     12: Activity.READ,
     13: Activity.CODE,
-    18: Activity.FOOTBALL,
-    19: Activity.MUSIC,
+    18: Activity.MUSIC,
     20: Activity.CONSOLE,
     21: Activity.PC,
     22: Activity.READ,
@@ -52,7 +50,7 @@ WEEKEND = {
     10: Activity.YOGA,
     11: Activity.READ,
     13: Activity.MUSIC,
-    15: Activity.FOOTBALL,
+    15: Activity.CONSOLE,
     17: Activity.PC,
     19: Activity.CONSOLE,
     21: Activity.MUSIC,

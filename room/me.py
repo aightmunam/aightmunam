@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .brushes import barca_stripes, football, slant
+from .brushes import barca_stripes, slant
 from .canvas import Canvas, Draw
 from .colors import (
     BLUE,
@@ -513,23 +513,6 @@ def music(room: Canvas) -> None:
         note.art(151 + n * 3, 69 - n * 3, (".oo", ".o.", "oo.", "oo."), {"o": color})
 
 
-def play_football(room: Canvas) -> None:
-    """Keepy-uppies in the Barcelona kit."""
-    s = room.layer()
-    x, y = 214, 80
-    barca_stripes(s, x, y + 11, 10, 11)
-    s.rect(x + 1, y + 22, 8, 4, BLUE)
-    for leg, foot in ((1, 0), (6, 6)):
-        s.rect(x + leg, y + 26, 3, 6, SKIN)
-        s.rect(x + foot, y + 32, 4, 2, "#e8e4da")
-    for side in (-2, 10):
-        s.rect(x + side, y + 12, 2, 5, BLUE)
-        s.rect(x + side, y + 17, 2, 4, SKIN)
-    watch(s, x + 10, y + 19, 2)
-    head(s, x, y)
-    football(room.layer(Motion.KEEPUP), x + 10, y + 25)
-
-
 def tee(s: Layer, x: int, y: int) -> None:
     """A cream T-shirt with a navy collar and navy cuffs."""
     s.rect(x - 2, y + 1, 14, 3, IVORY)
@@ -677,7 +660,6 @@ SPOTS: dict[Activity, tuple[Draw, int, int]] = {
     Activity.WORKOUT: (workout, 0, 0),
     Activity.YOGA: (yoga, 0, 0),
     Activity.MUSIC: (music, *SOFA),
-    Activity.FOOTBALL: (play_football, 66, 94),
 }
 
 

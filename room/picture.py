@@ -28,12 +28,12 @@ from .tv import tv
 from .umbrella import umbrella
 from .upstairs import MONITOR, bed, chair, desk
 from .wall_art import (
-    d20_print,
     flag,
     football_shirt,
     frames,
     lahore_clock,
     rocket_print,
+    star_wars_print,
     tool_canvas,
     truck_art,
     zeppelin_print,
@@ -50,7 +50,7 @@ def furnish(room: Canvas) -> None:
     frames(room)
     room.place(zeppelin_print, -13, -9)
     room.place(rocket_print, -179, 28)
-    room.place(d20_print, 129, 57)
+    room.place(star_wars_print, 129, 57)
     room.place(flag, 6, 98)
     room.place(lahore_clock, 6, 97)
     room.place(football_shirt, -111, 98)

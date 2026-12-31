@@ -174,6 +174,5 @@ def beanbag_body(s: Layer, y: int, height: float) -> None:
 
 
 def spare_ball(room: Canvas) -> None:
-    """The football on the floor, unless I play with it."""
-    if room.scene.doing is not Activity.FOOTBALL:
-        football(room.layer(), 282, 203)
+    """The football on the floor."""
+    football(room.layer(), 282, 203)

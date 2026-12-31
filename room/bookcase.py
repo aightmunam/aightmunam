@@ -16,6 +16,7 @@ from .colors import (
     OLIVE,
     ORANGE,
     OXBLOOD,
+    RED,
     RUST,
     WALNUT,
     WHITE,
@@ -90,7 +91,7 @@ ROCKET = (
     ".kkk.",
     ".kkk.",
 )
-D20 = "...r...", ".rrlrr.", "rrlllrr", "rllwllr", "rdlwldr", "rddlddr", ".rdddr.", "...d..."
+DROID = "..sss..", ".bskkb.", ".sbsrs.", "wbbbbbw", "wwwbwww", "wwbwbww", "w.www.w", "ss...ss"
 SKULL = ".www.", "wkwkw", "wwkww", ".w.w."
 DRAGON_ART = (
     "..............h.h..",
@@ -174,8 +175,8 @@ def round_door(room: Canvas, s: Layer) -> None:
 
 
 def curios(s: Layer) -> None:
-    """A d20, and a skull on a flat stack of books."""
-    s.art(LEFT + 2, 84, D20, {"r": "#a8242c", "l": "#d8492c", "d": "#6e161e", "w": "#fff0d0"})
+    """A Star Wars droid, and a skull on a flat stack of books."""
+    s.art(LEFT + 2, 84, DROID, {"w": CREAM, "b": "#2f6fd0", "s": "#b9c2cc", "k": BACK, "r": RED})
     for y, x, w, color in ((91, 11, 16, NAVY), (89, 12, 14, BURGUNDY), (87, 11, 13, OLIVE)):
         s.rect(LEFT + x, y, w, 2, color)
         s.rect(LEFT + x + 2, y, 1, 2, GOLD)

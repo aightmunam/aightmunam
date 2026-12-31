@@ -14,7 +14,6 @@ class Motion(StrEnum):
     RUN = "run"
     RISE = "zzz"
     CLOUD = "cloud"
-    KEEPUP = "keepup"
     RAIN = "rain"
     SNOW = "snow"
     LEAF = "leaf"
@@ -33,7 +32,6 @@ CSS = "".join(
         "@keyframes zzz{0%{opacity:0;transform:translateY(8px)}30%,60%{opacity:1}",
         "100%{opacity:0;transform:translateY(-24px)}}",
         "@keyframes cloud{0%,100%{transform:translateX(0)}50%{transform:translateX(24px)}}",
-        "@keyframes keepup{from{transform:translateY(0)}to{transform:translateY(-88px)}}",
         f"@keyframes rain{{to{{transform:translateY({H * SCALE}px)}}}}",
         "@keyframes leaf{0%{opacity:1;transform:translate(0,0)}80%{opacity:1}",
         "100%{opacity:0;transform:translate(-20px,60px)}}",
@@ -44,7 +42,6 @@ CSS = "".join(
         ".a{animation:a 1s infinite}.b{opacity:0;animation:b 1s infinite}",
         ".tw{animation:tw 4s steps(4) infinite}.run{animation:run 3s infinite}",
         ".zzz{animation:zzz 4.8s steps(12) infinite}.cloud{animation:cloud 60s steps(6) infinite}",
-        ".keepup{animation:keepup .55s cubic-bezier(.2,.6,.4,1) infinite alternate}",
         ".rain{animation:rain .8s linear infinite}.snow{animation:rain 9s linear infinite}",
         ".leaf{animation:leaf 5.2s steps(15) infinite}",
         ".boom{opacity:0;animation:boom 3.3s infinite}",

@@ -174,7 +174,7 @@ class RoomTest(unittest.TestCase):
 
     def test_i_can_be_seen_doing_things(self) -> None:
         self.assertIn("zzz", motions(self.draw("2026-06-08T03:00")))
-        self.assertIn("keepup", motions(self.draw("2026-06-08T18:30")))
+        self.assertIn("page", motions(self.draw("2026-06-08T12:30")))
 
     def test_title_tells_the_minute(self) -> None:
         self.assertIn("<title>My room at 21:37 in Berlin</title>", self.draw("2026-06-08T21:37"))

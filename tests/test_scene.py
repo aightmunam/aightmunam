@@ -21,6 +21,7 @@ class SceneTest(unittest.TestCase):
             "2026-06-08T07:00": Activity.COFFEE,
             "2026-06-08T08:00": Activity.WORKOUT,
             "2026-06-08T09:00": Activity.CODE,
+            "2026-06-08T18:00": Activity.MUSIC,
             "2026-06-08T20:30": Activity.CONSOLE,
             "2026-06-08T23:59": Activity.SLEEP,
             "2026-06-06T08:59": Activity.SLEEP,  # A Saturday.
