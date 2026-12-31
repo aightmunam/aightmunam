@@ -23,6 +23,7 @@ from .colors import (
     WHITE,
 )
 from .layer import Layer
+from .plan import CHAIR
 from .scene import Activity
 
 BOUCLE, BOUCLE_LIGHT, BOUCLE_DARK, BUTTON = "#e6dac7", "#f8f2e6", "#c6b69e", "#a5937a"
@@ -89,7 +90,7 @@ def module(s: Layer, x: int, y: int, w: int, h: int) -> None:
 def barcelona_chair(room: Canvas) -> None:
     """Barcelona chair: designed for the German pavilion in Barcelona."""
     s = room.layer()
-    x, y = 152, 184
+    x, y = CHAIR
     for q in range(11):
         for left, color in ((x + 1 + q * 2, GLINT), (x + 22 - q * 2, CHROME)):
             s.rect(left, y + 13 + q, 2, 1, color)

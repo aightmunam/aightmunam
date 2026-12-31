@@ -15,4 +15,5 @@ WALL_LIGHTS = 94, 153  # Left edges.
 DOMES = 36, 58  # Middles of the lamps over the kitchen island.
 MOON_LAMP: Point = (134, 192)
 PAPER_LAMP = 271  # Middle.
+CHAIR: Point = (152, 184)  # Top left of its back.
 ROUND_MIRROR: Point = (332, 79)

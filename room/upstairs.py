@@ -28,7 +28,6 @@ from .layer import Layer
 from .live import Commit
 from .motion import Motion
 from .pixels import SCALE, Box, fill, glyph
-from .scene import Activity
 
 LINEN_BASE, LINEN_EDGE = "#b9a88f", "#d3c5af"
 STAND, CASE, SCREEN = "#2a2a31", "#17171c", "#10151f"
@@ -81,7 +80,7 @@ def bed(room: Canvas) -> None:
     legs(s, (8, 52), 100, 4)
     s.rect(7, 82, 14, 7, "#fdfaf4")
     s.rect(7, 88, 14, 1, "#d9cfc0")
-    if scene.doing not in {Activity.SLEEP, Activity.READ}:
+    if scene.awake:
         s.rect(23, 86, 33, 10, BURGUNDY)
         s.rect(23, 86, 4, 10, SHEET)
         s.rect(27, 91, 29, 1, "#66242f")

@@ -58,7 +58,7 @@ AWAKE = (
 PC = Lamp(100, 40, 138, 64, 34, "#6fc3ff", 0.5)
 TV = Lamp(296, 126, 340, 150, 44, "#6fdca8", 0.6)
 TV_IDLE = Lamp(296, 126, 340, 150, 24, "#8f7bd8", 0.3)
-READING = Lamp(21, 68, 30, 72, 46, WARM, 0.6)
+READING = Lamp(*MOON_LAMP, *MOON_LAMP, 50, WARM, 0.4)  # Turned up, beside the chair.
 
 # How bright red, green and blue are where no lamp reaches.
 AMBIENT = {

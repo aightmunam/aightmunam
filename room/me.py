@@ -23,15 +23,16 @@ from .colors import (
     TEAL,
     WHITE,
     WOOD_DARK,
+    mix,
 )
 from .layer import Layer
 from .lounge import beanbag_body
 from .motion import Motion
-from .plan import BED, SOFA
+from .plan import BED, CHAIR, SOFA
 from .scene import Activity, Scene, Season
 
 SKIN, SKIN_DARK, EYE = "#c68e63", "#a8734b", "#1c1414"
-PAPER, PRINT = "#f4ead2", "#b7a888"
+PAPER = "#f4ead2"
 # Tie and stripe, Monday to Sunday.
 TIES = (
     (RED, "#e9a04e"),
@@ -241,6 +242,16 @@ HAIR_PILLOW = [
     ".#.#...#.#...",
 ]
 
+BOOK = (  # Open, from outside: the back, the spine and the front with its title.
+    "######gg#gggg#",
+    "######dd######",
+    "######dd##gg##",
+    "######dd#gggg#",
+    "######dd##gg##",
+    "######gg######",
+    "dddddddddddddd",
+)
+
 
 def head(s: Layer, x: int, y: int) -> None:
     """My face, from the front."""
@@ -270,19 +281,23 @@ def headphones(s: Layer, x: int, y: int) -> None:
         s.rect(x + cup, y + 3, 2, 5, CORAL)
 
 
-def shoe(scene: Scene, s: Layer, x: int, y: int, w: int = 4) -> None:
-    """Boots in rain or snow, loafers on weekdays, sneakers at the weekend."""
+def shoe_colors(scene: Scene) -> tuple[str, str, str]:
+    """Upper, detail and sole: boots in rain or snow, loafers on weekdays, or sneakers."""
     if scene.wet:
-        s.rect(x, y - 2, w, 4, LEATHER_DARK)
-        s.rect(x, y - 2, w, 1, CARAMEL)
-        s.rect(x, y + 1, w, 1, SOLE)
-    elif scene.now.weekday() < 5:
-        s.rect(x, y, w, 2, OXBLOOD)
-        s.dot(x + w // 2, y, GOLD)
-        s.rect(x, y + 1, w, 1, "#2a0f12")
+        return LEATHER_DARK, CARAMEL, SOLE
+    return (OXBLOOD, GOLD, "#2a0f12") if scene.now.weekday() < 5 else (RED, RED, WHITE)
+
+
+def shoe(scene: Scene, s: Layer, x: int, y: int, w: int = 4) -> None:
+    """A shoe on the floor. A boot also covers the ankle."""
+    upper, detail, sole = shoe_colors(scene)
+    s.rect(x, y, w, 1, upper)
+    if scene.wet:
+        s.rect(x, y - 2, w, 2, upper)
+        s.rect(x, y - 2, w, 1, detail)
     else:
-        s.rect(x, y, w, 1, RED)
-        s.rect(x, y + 1, w, 1, WHITE)
+        s.dot(x + w // 2, y, detail)
+    s.rect(x, y + 1, w, 1, sole)
 
 
 def dressed(scene: Scene, s: Layer, x: int, y: int, h: int = 11) -> None:
@@ -357,27 +372,39 @@ def sleep(room: Canvas) -> None:
         z.art(20 + n * 5, 74 - n * 4, ("zzzz", "..z.", ".z..", "zzzz"), {"z": "#e6ebff"})
 
 
+def seated(scene: Scene, s: Layer, x: int, y: int) -> Outfit:
+    """My clothes when I sit with an ankle on the other knee, for a head at (x, y)."""
+    wear = outfit(scene)
+    s.rect(x - 2, y + 11, 14, 11, wear.sleeve)
+    dressed(scene, s, x, y + 11)
+    shade = mix(wear.slacks, SOOT, 0.3)
+    s.rect(x, y + 25, 4, 4, shade)  # The leg on the floor.
+    s.rect(x, y + 29, 4, 1, wear.ankle)
+    shoe(scene, s, x - 1, y + 30, 5)
+    s.rect(x - 1, y + 21, 14, 4, wear.slacks)  # The leg across it, with the knee on the right.
+    s.rect(x + 13, y + 22, 1, 2, wear.slacks)
+    s.rect(x + 4, y + 25, 8, 1, shade)
+    s.rect(x - 2, y + 22, 1, 3, wear.ankle)
+    upper, detail, sole = shoe_colors(scene)
+    s.rect(x - 5, y + 20, 3, 5, upper)
+    s.dot(x - 4, y + 22, detail)
+    s.rect(x - 6, y + 20, 1, 5, sole)
+    return wear
+
+
 def read(room: Canvas) -> None:
-    """In bed with a book."""
-    wear = outfit(room.scene)
+    """In the Barcelona chair with a book."""
     s = room.layer()
-    s.rect(10, 81, 13, 10, wear.shirt)
-    head(s, 12, 70)
-    blanket(s, 87)
-    s.rect(22, 83, 7, 3, wear.shirt)
-    watch(s, 28, 83, h=3)
-    s.rect(29, 82, 2, 3, SKIN)
-    s.rect(28, 74, 14, 9, TEAL)
-    s.rect(29, 73, 6, 9, PAPER)
-    s.rect(36, 73, 5, 9, PAPER)
-    for y in (75, 77, 79):
-        s.rect(30, y, 4, 1, PRINT)
-        s.rect(37, y, 3, 1, PRINT)
-    tie, stripe = TIES[room.scene.now.weekday()]
-    s.rect(15, 81, 4, 1, tie)
-    s.rect(16, 82, 2, 5, tie)
-    s.rect(16, 84, 2, 1, stripe)
-    room.layer(Motion.PAGE).rect(33, 71, 4, 10, "#fffaf0")
+    x, y = CHAIR[0] + 7, CHAIR[1] - 6
+    wear = seated(room.scene, s, x, y)
+    head(s, x, y)
+    wear.arm(s, x - 4, y + 12, 7, 3)
+    wear.arm(s, x + 11, y + 12, 7, 3, with_watch=True)
+    s.rect(x - 1, y + 13, 12, 1, PAPER)
+    s.art(x - 2, y + 14, BOOK, {"#": TEAL, "d": "#174a52", "g": GOLD})
+    for hand in (x - 3, x + 11):
+        s.rect(hand, y + 18, 2, 3, SKIN)
+    room.layer(Motion.PAGE).rect(x + 3, y + 11, 4, 3, PAPER)
 
 
 def coffee(room: Canvas) -> None:
@@ -410,16 +437,9 @@ def coffee(room: Canvas) -> None:
 
 def music(room: Canvas) -> None:
     """On the sofa, headphones on, eyes shut."""
-    wear = outfit(room.scene)
     s = room.layer()
-    x, y = 138, 71
-    s.rect(x - 2, y + 11, 14, 13, wear.sleeve)
-    s.rect(x - 1, y + 23, 12, 5, wear.slacks)
-    for leg in (-1, 7):
-        s.rect(x + leg, y + 28, 4, 7, wear.slacks)
-        s.rect(x + leg, y + 33, 4, 1, wear.ankle)
-        shoe(room.scene, s, x + leg - 1, y + 34, 5)
-    dressed(room.scene, s, x, y + 11, 12)
+    x, y = 138, 74
+    wear = seated(room.scene, s, x, y)
     wear.arm(s, x - 4, y + 13, 9, 3)
     s.rect(x - 3, y + 21, 3, 2, SKIN)
     for moving, nod in zip(room.flip(1.2), (0, 1), strict=True):
@@ -457,7 +477,7 @@ def play_football(room: Canvas) -> None:
 # Where I am when I use neither the PC nor the TV.
 SPOTS: dict[Activity, tuple[Draw, int, int]] = {
     Activity.SLEEP: (sleep, *BED),
-    Activity.READ: (read, *BED),
+    Activity.READ: (read, 0, 0),
     Activity.COFFEE: (coffee, -12, 80),
     Activity.MUSIC: (music, *SOFA),
     Activity.FOOTBALL: (play_football, 66, 94),
