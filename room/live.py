@@ -23,7 +23,7 @@ COMMITS_URL = (
 )
 ACTIVITY_URL = "https://api.github.com/graphql"
 ACTIVITY = f"""{{ user(login: "{USER}") {{ contributionsCollection {{ contributionCalendar {{
-  weeks {{ contributionDays {{ contributionLevel }} }}
+  weeks {{ contributionDays {{ contributionLevel contributionCount }} }}
 }} }} }} }}"""
 LEVELS = ("NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE")
 WEATHER_URL = (
@@ -35,16 +35,25 @@ NOT_STARTED = "NS"
 IN_PLAY = {"1H", "HT", "2H", "ET", "BT", "P"}  # Halves, breaks, extra time and penalties.
 
 
-type Week = tuple[int, ...]  # How busy each day was, from 0 to 4, Sunday first.
-
-
 class Weather(StrEnum):
     """The weather that the window can show."""
 
     CLEAR = "clear"
     CLOUDY = "cloudy"
+    FOG = "fog"
     RAIN = "rain"
+    STORM = "storm"
     SNOW = "snow"
+
+
+class Day(NamedTuple):
+    """One day on GitHub."""
+
+    level: int  # How busy it was, from 0 to 4.
+    done: int  # Commits, pull requests, reviews and issues.
+
+
+type Week = tuple[Day, ...]  # Sunday first.
 
 
 class Commit(NamedTuple):
@@ -116,7 +125,10 @@ def activity() -> tuple[Week, ...]:
     """How busy I was on each day of the last year: the graph on my GitHub profile."""
     user = get(ACTIVITY_URL, os.environ.get("GITHUB_TOKEN"), ACTIVITY)["data"]["user"]
     return tuple(
-        tuple(LEVELS.index(day["contributionLevel"]) for day in week["contributionDays"])
+        tuple(
+            Day(LEVELS.index(day["contributionLevel"]), day["contributionCount"])
+            for day in week["contributionDays"]
+        )
         for week in user["contributionsCollection"]["contributionCalendar"]["weeks"]
     )
 
@@ -130,8 +142,12 @@ def weather_from(code: int) -> Weather:
     """What the window shows for a WMO weather code."""
     if code in {71, 73, 75, 77, 85, 86}:
         return Weather.SNOW
+    if code >= 95:
+        return Weather.STORM
     if code >= 51:
         return Weather.RAIN
+    if code in {45, 48}:
+        return Weather.FOG
     return Weather.CLOUDY if code >= 3 else Weather.CLEAR
 
 

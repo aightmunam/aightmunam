@@ -70,9 +70,13 @@ def sky(code: int) -> Reply:
     return {"current": {"weather_code": code}}
 
 
-def year(*weeks: list[str]) -> Reply:
-    """GitHub's activity calendar with the level of each day."""
-    days = [{"contributionDays": [{"contributionLevel": day} for day in week]} for week in weeks]
+def year(*weeks: list[str], today: int = 0) -> Reply:
+    """GitHub's activity calendar with the level of each day, and what I did on the last one."""
+    days = [
+        {"contributionDays": [{"contributionLevel": day, "contributionCount": 0} for day in week]}
+        for week in weeks
+    ]
+    days[-1]["contributionDays"][-1]["contributionCount"] = today
     calendar = {"contributionCalendar": {"weeks": days}}
     return {"data": {"user": {"contributionsCollection": calendar}}}
 

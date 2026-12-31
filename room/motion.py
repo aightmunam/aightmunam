@@ -20,6 +20,7 @@ class Motion(StrEnum):
     LEAF = "leaf"
     BOOM = "boom"
     PAGE = "page"
+    FLASH = "flash"
     LOG = "log"  # Its keyframes depend on the commits, so `upstairs.scroll` writes them.
 
 
@@ -39,6 +40,7 @@ CSS = "".join(
         "@keyframes boom{0%{opacity:0;transform:scale(.2)}20%{opacity:1}",
         "60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}",
         "@keyframes page{0%,92%{opacity:0}94%,98%{opacity:1}100%{opacity:0}}",
+        "@keyframes flash{0%,90%,93%,100%{opacity:0}91%{opacity:1}94%{opacity:.7}}",
         ".a{animation:a 1s infinite}.b{opacity:0;animation:b 1s infinite}",
         ".tw{animation:tw 4s steps(4) infinite}.run{animation:run 3s infinite}",
         ".zzz{animation:zzz 4.8s steps(12) infinite}.cloud{animation:cloud 60s steps(6) infinite}",
@@ -47,6 +49,7 @@ CSS = "".join(
         ".leaf{animation:leaf 5.2s steps(15) infinite}",
         ".boom{opacity:0;animation:boom 3.3s infinite}",
         ".page{opacity:0;animation:page 9s infinite}",
+        ".flash{opacity:0;animation:flash 11s infinite}",
         "@media (prefers-reduced-motion:reduce){*{animation:none!important}}",
     )
 )

@@ -3,7 +3,7 @@
 import unittest
 from datetime import timedelta
 
-from room.live import Live, Score, Weather, load
+from room.live import Day, Live, Score, Weather, load
 
 from .web import NOW, Reply, commit, match, score, sky, web, year
 
@@ -30,8 +30,8 @@ class LoadTest(unittest.TestCase):
                 self.assertEqual(load().commits, ())
 
     def test_activity_keeps_the_order_of_the_days(self) -> None:
-        with web(activity=year(["NONE", "FOURTH_QUARTILE"], ["FIRST_QUARTILE"])):
-            self.assertEqual(load().weeks, ((0, 4), (1,)))
+        with web(activity=year(["NONE", "FOURTH_QUARTILE"], ["FIRST_QUARTILE"], today=9)):
+            self.assertEqual(load().weeks, ((Day(0, 0), Day(4, 0)), (Day(1, 9),)))
 
     def test_no_activity_without_a_calendar(self) -> None:
         # GitHub answers a refused query with status 200 and a list of errors.
@@ -68,8 +68,10 @@ class LoadTest(unittest.TestCase):
         # 86 snow showers, 95 thunderstorm.
         codes = {
             Weather.CLEAR: (0, 2),
-            Weather.CLOUDY: (3, 45, 48),
-            Weather.RAIN: (51, 65, 67, 80, 82, 95, 99),
+            Weather.CLOUDY: (3,),
+            Weather.FOG: (45, 48),
+            Weather.RAIN: (51, 65, 67, 80, 82),
+            Weather.STORM: (95, 96, 99),
             Weather.SNOW: (71, 75, 77, 85, 86),
         }
         for weather, numbers in codes.items():

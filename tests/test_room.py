@@ -75,10 +75,40 @@ class RoomTest(unittest.TestCase):
 
     def test_weather_falls_outside(self) -> None:
         falling = {"rain", "snow"}
-        for weather, shown in (("clear", set()), ("rain", {"rain"}), ("snow", {"snow"})):
+        for weather, shown in (
+            ("clear", set()),
+            ("fog", set()),
+            ("rain", {"rain"}),
+            ("storm", {"rain"}),
+            ("snow", {"snow"}),
+        ):
             with self.subTest(weather=weather):
                 found = motions(self.draw("2026-06-08T10:00", "--weather", weather))
                 self.assertEqual(found & falling, shown)
+
+    def test_lightning_only_in_a_storm(self) -> None:
+        for weather, flashes in (("storm", True), ("rain", False)):
+            with self.subTest(weather=weather):
+                drawing = self.draw("2026-06-08T10:00", "--weather", weather)
+                self.assertIs("flash" in motions(drawing), flashes)
+
+    def test_fog_hides_the_view(self) -> None:
+        time = "2026-06-08T10:00"
+        views = {self.draw(time, "--weather", weather) for weather in ("clear", "cloudy", "fog")}
+        self.assertEqual(len(views), 3)
+
+    def test_coffee_cups_count_the_work_of_today(self) -> None:
+        time = "2026-06-08T10:00"
+        desks = [
+            self.draw(time, activity=year(["NONE"], today=done)) for done in (0, 1, 6, 7, 30, 99)
+        ]
+        none, one, still_one, two, five, most = desks
+        self.assertEqual(len({none, one, two, five}), 4)
+        self.assertEqual((one, five), (still_one, most))
+
+    def test_moon_changes_with_the_day(self) -> None:
+        # Two clear nights at the same hour, half a month apart.
+        self.assertNotEqual(self.draw("2026-01-03T23:30"), self.draw("2026-01-18T23:30"))
 
     def test_falling_weather_loops_without_a_jump(self) -> None:
         # The loop moves the drops down by one height, so the first and last frame must match.

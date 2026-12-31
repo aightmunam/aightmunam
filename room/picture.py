@@ -2,7 +2,7 @@
 
 from .bookcase import bookcase
 from .canvas import Canvas
-from .city import city, sky
+from .city import city, flash, sky
 from .kitchen import kitchen
 from .lamps import (
     arc_lamp,
@@ -91,6 +91,7 @@ def draw(scene: Scene) -> str:
     city(room)
     shell(room)
     furnish(room)
+    flash(room)
     w, h = W * SCALE, H * SCALE
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '

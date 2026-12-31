@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from .live import Live, Weather
 
 BERLIN, LAT, LON = ZoneInfo("Europe/Berlin"), 52.52, 13.40
+NEW_MOON, LUNATION = datetime(2000, 1, 6, 18, 14, tzinfo=UTC), 29.530588853  # Days.
 
 
 class Activity(StrEnum):
@@ -103,6 +104,11 @@ def sun_height(now: datetime) -> float:
     )
 
 
+def moon_age(now: datetime) -> float:
+    """How far the moon is through its month: 0 is new, 0.5 is full. Good to about half a day."""
+    return (now - NEW_MOON).total_seconds() / 86400 / LUNATION % 1
+
+
 @dataclass(frozen=True)
 class Scene:
     """One moment in the loft. `now` is Berlin time."""
@@ -185,4 +191,4 @@ class Scene:
     @cached_property
     def wet(self) -> bool:
         """Tell if it rains or snows."""
-        return self.live.weather in {Weather.RAIN, Weather.SNOW}
+        return self.live.weather in {Weather.RAIN, Weather.STORM, Weather.SNOW}

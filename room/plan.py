@@ -4,7 +4,7 @@ from .pixels import Point
 
 # How far each piece of furniture is moved from the place where it is drawn.
 BED: Point = (12, -10)
-DESK: Point = (-10, -10)
+DESK: Point = (-11, -10)
 SOFA: Point = (100, 94)
 TV: Point = (103, 74)
 BEANBAG: Point = (103, 88)

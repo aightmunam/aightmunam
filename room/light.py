@@ -52,7 +52,7 @@ AWAKE = (
     Lamp(160, 146, 180, 176, 9, WARM, 0.4),  # Shoe rack.
     Lamp(292, 108, 340, 108, 14, WARM, 0.6),  # Shoe ledge.
     Lamp(*ROUND_MIRROR, *ROUND_MIRROR, 17, WARM, 0.5),  # Round mirror.
-    Lamp(100, 70, 148, 70, 14, "#ff9a5a", 0.5),  # Desk.
+    Lamp(95, 69, 151, 69, 16, "#b06bff", 0.6),  # Strip under the desk.
     Lamp(12, 92, 68, 92, 9, WARM, 0.6),  # Under the bed.
 )
 PC = Lamp(100, 40, 138, 64, 34, "#6fc3ff", 0.5)

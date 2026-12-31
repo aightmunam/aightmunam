@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime
 
 from room.live import Live, Score
-from room.scene import BERLIN, Activity, Party, Phase, Scene
+from room.scene import BERLIN, Activity, Party, Phase, Scene, moon_age
 
 
 def at(text: str, live: Live | None = None) -> Scene:
@@ -53,6 +53,18 @@ class SceneTest(unittest.TestCase):
         self.assertIs(at("2026-06-20T20:30").phase, Phase.LOW_SUN)
         self.assertIs(at("2026-12-20T21:00").phase, Phase.NIGHT)
         self.assertIs(at("2026-06-20T13:00").phase, Phase.DAY)
+
+    def test_moon_at_known_eclipses(self) -> None:
+        # The sun is eclipsed only at new moon, and the moon only at full moon.
+        for time, age in (
+            ("2026-08-12T19:46", 0),
+            ("2027-08-02T12:07", 0),
+            ("2026-03-03T12:34", 0.5),
+            ("2026-08-28T06:13", 0.5),
+        ):
+            with self.subTest(time=time):
+                off = (moon_age(at(time).now) - age + 0.5) % 1 - 0.5
+                self.assertLess(abs(off), 0.03)
 
     def test_lamps_are_off_while_i_sleep(self) -> None:
         self.assertTrue(at("2026-12-07T19:00").lamps_on)

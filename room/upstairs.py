@@ -1,5 +1,6 @@
 """The bed, and the desk with the PC."""
 
+import math
 import textwrap
 from collections.abc import Iterator
 from datetime import datetime
@@ -10,17 +11,22 @@ from .canvas import Canvas
 from .colors import (
     BURGUNDY,
     CHROME,
+    CORAL,
     GLINT,
-    IRON,
+    GOLD,
+    IVORY,
     LEATHER,
     SCREEN_RED,
     SHEET,
     SOOT,
     STEEL,
+    TEAL,
     WHITE,
     WOOD_DARK,
     WOOD_LIGHT,
+    mix,
 )
+from .layer import Layer
 from .live import Commit
 from .motion import Motion
 from .pixels import SCALE, Box, fill, glyph
@@ -28,7 +34,34 @@ from .scene import Activity
 
 LINEN_BASE, LINEN_EDGE = "#b9a88f", "#d3c5af"
 STAND, CASE, SCREEN = "#2a2a31", "#17171c", "#10151f"
-FANS = (60, "#35d0ff"), (66, "#b06bff"), (72, "#ff5fa2")
+RGB = "#35d0ff", "#b06bff", "#ff5fa2"  # The lights of the PC and the desk.
+PC_WHITE, PC_EDGE, FAN_OFF = "#eceaf2", "#b9b6c6", "#55516a"
+FAN = (".oooo.", "o....o", "o.oo.o", "o.oo.o", "o....o", ".oooo.")
+AERON = (  # The mesh back, the pad for the lower back, the arms and the seat.
+    "...ffffffffffff...",
+    "..ffm.m.mm.m.mff..",
+    ".ffm.m.m..m.m.mff.",
+    ".fm.m.m.mm.m.m.mf.",
+    ".ff.m.m.mm.m.m.ff.",
+    "..fm.m.m..m.m.mf..",
+    "..ff.m.m..m.m.ff..",
+    "..ffm.m.ss.m.mff..",
+    "...fm.m.ss.m.mf...",
+    "aa.ff.ppsspp.ff.aa",
+    "aa.ffpppsspppff.aa",
+    ".a..fpppsspppf..a.",
+    ".a..ff.pssp.ff..a.",
+    ".a...ffffffff...a.",
+    ".aa...ffssff...aa.",
+    "..aaffffffffffaa..",
+    "..ffffffffffffff..",
+    "...eeeeeeeeeeee...",
+    ".....eeeeeeee.....",
+    ".......ssss.......",
+)
+CUP = ("ooo.", "cccc", "ccc.")
+CUPS = (111, IVORY), (145, CORAL), (107, TEAL), (115, GOLD), (141, IVORY)  # In order of use.
+PER_CUP = 6  # Things done on GitHub.
 GUN, BLOOD = "#2d3036", "#8f2020"
 
 REPO_COLOR, MESSAGE_COLOR = "#7ee0a1", "#dbe4f0"
@@ -63,40 +96,83 @@ def bed(room: Canvas) -> None:
 def desk(room: Canvas) -> None:
     """The desk and the gaming PC. The screen shows a game, or else my commits."""
     s = room.layer()
-    s.rect(106, 76, 55, 3, WOOD_LIGHT)
-    s.rect(106, 78, 55, 1, WOOD_DARK)
-    for x in (110, 153):
+    s.rect(106, 76, 57, 3, WOOD_LIGHT)
+    s.rect(106, 78, 57, 1, WOOD_DARK)
+    for x in (110, 155):
         pole(s, x, 79, 25)
     s.rect(129, 71, 4, 5, STAND)
     s.rect(125, 75, 12, 1, STAND)
     s.rect(107, 45, 44, 27, "#1c1c22")
-    s.rect(152, 57, 8, 19, CASE)
-    s.rect(153, 58, 6, 17, "#24242c")
-    for n, (y, color) in enumerate(FANS):
-        if room.scene.at_desk:
-            room.layer(Motion.TWINKLE, delay=n * 1.2, glow=True).disc(155.5, y, 1.6, 1.6, color)
-        else:
-            s.disc(155.5, y, 1.6, 1.6, "#3a3a46")
+    s.rect(119, 74, 22, 2, CASE)
+    tower(room, s)
+    cups(room, s)
+    for x, y, w in ((108, 71, 42), (120, 74, 20), (107, 79, 55)):  # Screen, keyboard and desk.
+        light_strip(room, x, y, w)
     if room.scene.doing is Activity.PC:
         screen_shooter(room)
     else:
         screen_commits(room)
 
 
+def tower(room: Canvas, s: Layer) -> None:
+    """The white PC. Behind its glass side, a graphics card sits between two fans."""
+    awake = room.scene.awake
+    _, violet, pink = RGB if awake else (FAN_OFF,) * 3
+    s.rect(153, 50, 10, 26, PC_WHITE)
+    s.rect(153, 75, 10, 1, PC_EDGE)
+    s.rect(154, 52, 8, 22, "#2b2838")
+    s.rect(154, 61, 7, 3, PC_WHITE)
+    s.rect(154, 64, 7, 1, pink, glow=awake)
+    for n, (y, color) in enumerate(((54, pink), (67, violet))):
+        fan = room.layer(Motion.TWINKLE, delay=n * 1.2, glow=True) if awake else s
+        fan.art(155, y, FAN, {"o": color})
+
+
+def cups(room: Canvas, s: Layer) -> None:
+    """The coffee that today's work took. The count starts again each day, while I sleep."""
+    weeks = room.scene.live.weeks
+    today = weeks[-1][-1].done if weeks else 0
+    for x, color in CUPS[: math.ceil(today / PER_CUP)]:
+        s.art(x, 73, CUP, {"c": color, "o": "#3b2116"})
+
+
+def light_strip(room: Canvas, x: int, y: int, w: int) -> None:
+    """A strip of colored lights that runs like a wave while I am up."""
+    if not room.scene.awake:
+        return
+    for n, color in enumerate(RGB):
+        room.layer(glow=True).art(x, y, (stripes(n, w),), {"o": mix(CASE, color, 0.5)})
+        lit = room.layer(Motion.TWINKLE, delay=n * 1.3, glow=True)
+        lit.art(x, y, (stripes(n, w),), {"o": color})
+
+
+def stripes(n: int, w: int) -> str:
+    """The pixels of a strip that have color number `n`."""
+    return "".join("o" if i // 4 % len(RGB) == n else "." for i in range(w))
+
+
 def chair(room: Canvas) -> None:
-    """The desk chair, from behind."""
+    """The Herman Miller Aeron, from behind. The shirt shows through its mesh."""
     s = room.layer()
-    s.rect(124, 81, 14, 14, SOOT)
-    for y in range(82, 94, 2):
-        s.rect(125, y, 12, 1, "#4b423e")
-    s.rect(123, 81, 1, 16, CHROME)
-    s.rect(138, 81, 1, 16, STEEL)
-    s.rect(122, 95, 18, 2, CHROME)
-    s.rect(122, 96, 18, 1, IRON)
-    s.rect(130, 97, 1, 6, GLINT)
-    s.rect(131, 97, 1, 6, STEEL)
-    s.rect(123, 102, 16, 1, CHROME)
-    legs(s, (123, 137), 103, 1, color=IRON)
+    s.art(
+        122,
+        77,
+        AERON,
+        {
+            "f": "#3a3b45",
+            "m": "#5c5d6a",
+            "p": "#878894",
+            "s": STEEL,
+            "a": "#4a4b56",
+            "e": "#5c5d6a",
+        },
+    )
+    s.rect(130, 97, 1, 5, GLINT)
+    s.rect(131, 97, 1, 5, STEEL)
+    s.art(
+        122, 101, ("......ssssss......", "..ssss..ss..ssss..", "ss......ss......ss"), {"s": STEEL}
+    )
+    legs(s, (122, 130, 138), 104, 1, color=SOOT)
 
 
 def screen_commits(room: Canvas) -> None:

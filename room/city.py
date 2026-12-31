@@ -3,6 +3,7 @@
 import math
 import random
 from dataclasses import dataclass
+from itertools import pairwise
 
 from .canvas import Canvas
 from .colors import AMBER, TERRACOTTA, WHITE, mix
@@ -10,7 +11,7 @@ from .layer import Layer
 from .live import Weather, Week
 from .motion import Motion
 from .pixels import GLASS_LEFT, GLASS_RIGHT, LOFT_FLOOR, SCALE, H, W
-from .scene import Party, Phase, Scene, Season
+from .scene import Party, Phase, Scene, Season, moon_age
 from .trees import trees
 
 type Sky = tuple[str, str, str, str, str]  # Top to bottom.
@@ -24,6 +25,7 @@ SKY: dict[Phase, Sky] = {
     Phase.NIGHT: ("#0c1230", "#10183b", "#152047", "#1b2953", "#22325e"),
 }
 GREY_DAY: Sky = ("#8b9aa8", "#96a5b2", "#a3b0bb", "#b1bcc5", "#c0c9cf")
+STORM_DAY: Sky = ("#4a5566", "#566273", "#647080", "#75818f", "#8a959f")
 
 # The color of the buildings, and the share of windows with a light on.
 BUILDINGS = {
@@ -41,6 +43,11 @@ WINDOWS = AMBER, "#ffbf66", "#ffe6b0", "#bfe0ff"
 CLOUD = ("...ooooo......", ".ooooooooo.oo.", "oooooooooooooo", "oooooooooooooo")
 CLOUDS = (62, 18), (186, 26), (248, 12)
 MORE_CLOUDS = (20, 10), (110, 12), (150, 22), (216, 16), (270, 30)
+MOONLIGHT, CRATER, MOON = "#f3ecd0", "#d9cfae", 6  # Its colors and its radius.
+CRATERS = {(-2, -2), (-1, -2), (-2, -1), (2, 1), (2, 2), (3, 1), (-1, 3), (1, -4)}
+LIGHTNING = "#eef2ff"
+BOLT = (210, 14), (200, 34), (207, 37), (196, 62), (204, 65), (195, 96)
+BRANCH = (200, 53), (189, 63), (191, 66), (185, 76)
 HOUSES = (  # Width, top and paint.
     (17, 128, "#a85d48"),
     (15, 138, "#c9a27a"),
@@ -62,7 +69,7 @@ TOWER = 230  # Left edge of the television tower's mast.
 def sky(scene: Scene) -> Sky:
     """The colors of the sky."""
     if scene.phase is Phase.DAY and not scene.clear:
-        return GREY_DAY
+        return STORM_DAY if scene.live.weather is Weather.STORM else GREY_DAY
     return SKY[scene.phase]
 
 
@@ -144,8 +151,11 @@ def city(room: Canvas) -> None:
     town = Town.at(room.scene)
     heaven(room, town)
     clouds(room)
+    lightning(room)
     far_side(room, town)
+    fog(room, town, 0.92, 0.6)
     middle(room, town)
+    fog(room, town, 0.6, 0.3)
     houses(room, town)
     trees(room, town.near, town.white)
     riverside(room, town)
@@ -170,10 +180,6 @@ def heaven(room: Canvas, town: Town) -> None:
     if not scene.dark:
         x = 50 + round(max(0, min(1, (hour - 5) / 16)) * 225)
         s.disc(x, 46 - round(max(0, min(scene.sun, 50)) / 2), 7, 7, "#fff2b0")
-    if scene.phase <= Phase.DUSK:
-        x = 56 + round(min(((hour - 15) % 24) / 16, 1) * 220)
-        s.disc(x, 20, 6, 6, "#f3ecd0")
-        s.disc(x + 3, 18, 5, 5, town.sky[0])
     if scene.phase is Phase.NIGHT:
         chance = random.Random(5)
         for n in range(3):
@@ -181,17 +187,74 @@ def heaven(room: Canvas, town: Town) -> None:
             for _ in range(22):
                 x = GLASS_LEFT + chance.randrange(GLASS_RIGHT - GLASS_LEFT)
                 stars.dot(x, 8 + round(chance.random() ** 1.5 * 56), "#dfe6ff")
+    if scene.phase <= Phase.DUSK:
+        moon(room, 56 + round(min(((hour - 15) % 24) / 16, 1) * 220), 20, town.sky[0])
+
+
+def moon(room: Canvas, cx: int, cy: int, dark: str) -> None:
+    """Tonight's moon. It grows from the right, and the part in shadow is only just there."""
+    s = room.layer(glow=True)
+    age = moon_age(room.scene.now)
+    for y in range(-MOON, MOON + 1):
+        half = math.sqrt(MOON**2 - y**2)
+        edge = math.cos(2 * math.pi * age) * half  # Where the light starts in this row.
+        for x in range(-math.floor(half), math.floor(half) + 1):
+            lit = x > edge if age < 0.5 else x < -edge
+            face = CRATER if (x, y) in CRATERS else MOONLIGHT
+            s.dot(cx + x, cy + y, face if lit else mix(dark, MOONLIGHT, 0.1))
 
 
 def clouds(room: Canvas) -> None:
-    """A few clouds on a clear day, and more in bad weather."""
+    """A few clouds on a clear day, and more in bad weather. Fog hides them."""
     scene = room.scene
-    if scene.clear and scene.dark:
+    if (scene.clear and scene.dark) or scene.live.weather is Weather.FOG:
         return
     s = room.layer(Motion.CLOUD, glow=True)
-    tone = "#39415c" if scene.dark else WHITE if scene.clear else "#dfe5ea"
+    if scene.dark:
+        tone = "#39415c"
+    elif scene.clear:
+        tone = WHITE
+    else:
+        tone = mix(sky(scene)[4], WHITE, 0.5)
     for x, y in CLOUDS if scene.clear else CLOUDS + MORE_CLOUDS:
         s.art(x, y, CLOUD, {"o": tone})
+
+
+def lightning(room: Canvas) -> None:
+    """In a thunderstorm the sky lights up, with a bolt that strikes behind the city."""
+    if room.scene.live.weather is not Weather.STORM:
+        return
+    s = room.layer(Motion.FLASH, glow=True)
+    s.rect(GLASS_LEFT, 8, GLASS_RIGHT - GLASS_LEFT, LOFT_FLOOR - 8, f"{LIGHTNING}40")
+    for corners, thick in ((BOLT, 2), (BRANCH, 1)):
+        for (x, y), (to_x, to_y) in pairwise(corners):
+            steps = max(abs(to_x - x), to_y - y)
+            for n in range(steps + 1):
+                spot = x + round((to_x - x) * n / steps), y + round((to_y - y) * n / steps)
+                s.rect(*spot, thick, 1, LIGHTNING)
+
+
+def flash(room: Canvas) -> None:
+    """The lightning, as the room sees it."""
+    if room.scene.live.weather is Weather.STORM:
+        room.layer(Motion.FLASH, glow=True).rect(0, 0, W, H, f"{LIGHTNING}24")
+
+
+def fog(room: Canvas, town: Town, high: float, low: float) -> None:
+    """Fog in front of what is drawn so far, from its share `high` up to `low` at the river."""
+    if room.scene.live.weather is not Weather.FOG:
+        return
+    s = room.layer(glow=True)
+    tone = "#c6cdd2" if town.day else mix(town.sky[4], "#8f98ad", 0.3)
+    for y in range(8, LOFT_FLOOR):
+        share = high + (low - high) * (y // 12 * 12) / LOFT_FLOOR
+        s.rect(GLASS_LEFT, y, GLASS_RIGHT - GLASS_LEFT, 1, f"{tone}{round(share * 255):02x}")
+    banks = room.layer(Motion.CLOUD, glow=True)
+    chance = random.Random(3)
+    for _ in range(9):
+        x, y, w = 40 + chance.randrange(220), 40 + chance.randrange(90), 30 + chance.randrange(30)
+        for row, inset in enumerate((8, 2, 0, 5)):
+            banks.rect(x + inset, y + row, w - 2 * inset, 1, f"{tone}66")
 
 
 def far_side(room: Canvas, town: Town) -> None:
@@ -268,8 +331,8 @@ def offices(s: Layer, town: Town, weeks: tuple[Week, ...]) -> None:
         if floor == 0:
             town.walls(s, x, top, 17, face)
         y = top + 3 * (FLOORS - floor)
-        for day, level in enumerate(week):
-            s.rect(x + 2 + day * 2, y, 1, 2, mix(off, OFFICE_LIGHT, GLOW[level]))
+        for day, busy in enumerate(week):
+            s.rect(x + 2 + day * 2, y, 1, 2, mix(off, OFFICE_LIGHT, GLOW[busy.level]))
 
 
 def houses(room: Canvas, town: Town) -> None:
@@ -338,7 +401,7 @@ def falling(room: Canvas) -> None:
     """Rain or snow in front of the city."""
     if not room.scene.wet:
         return
-    rain = room.scene.live.weather is Weather.RAIN
+    rain = room.scene.live.weather is not Weather.SNOW
     s = room.layer(Motion.RAIN if rain else Motion.SNOW, glow=True)
     chance = random.Random(2)
     width = GLASS_RIGHT - GLASS_LEFT
