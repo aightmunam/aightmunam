@@ -62,9 +62,11 @@ class RoomTest(unittest.TestCase):
 
     def test_github_can_show_every_activity(self) -> None:
         # GitHub shows an SVG as an image, which cannot run scripts or load other files.
-        hours = (3, 7, 9, 12, 18, 19, 20, 21)
+        hours = (3, 7, 8, 9, 12, 18, 19, 20, 21)
         for args in [[f"2026-06-08T{hour:02}:30"] for hour in hours] + [
-            ["2026-06-08T21:00", "--match"]
+            ["2026-06-08T08:00"],  # Push-ups. The dumbbells come at half past.
+            ["2026-06-06T10:30"],  # Yoga, on a Saturday.
+            ["2026-06-08T21:00", "--match"],
         ]:
             with self.subTest(args=args):
                 svg = self.draw(*args, commits=("<b> & 'quotes' \u00fc \U0001f389",))

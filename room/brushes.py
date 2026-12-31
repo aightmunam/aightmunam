@@ -2,6 +2,7 @@
 
 from .colors import BLUE, CHROME, GARNET, GLINT, IRON, STEEL, chrome
 from .layer import Layer
+from .pixels import Point
 
 FOOTBALL = ("..kww..", ".wwwwk.", "kwwkwww", "wwkkkww", "wwkkkwk", ".wwwww.", "..kww..")
 
@@ -46,3 +47,11 @@ def barca_stripes(s: Layer, x: int, y: int, w: int, h: int) -> None:
 def football(s: Layer, x: int, y: int) -> None:
     """A football."""
     s.art(x, y, FOOTBALL, {"w": "#f7f5ef", "k": "#22222a"})
+
+
+def slant(s: Layer, start: Point, end: Point, w: int, color: str) -> None:
+    """A sloping bar, `w` pixels wide, between two left edges."""
+    (x0, y0), (x1, y1) = start, end
+    steps = max(abs(x1 - x0), abs(y1 - y0))
+    for i in range(steps + 1):
+        s.rect(round(x0 + (x1 - x0) * i / steps), round(y0 + (y1 - y0) * i / steps), w, 1, color)

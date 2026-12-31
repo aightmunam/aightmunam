@@ -20,6 +20,8 @@ class Activity(StrEnum):
     COFFEE = auto()
     CODE = auto()
     READ = auto()
+    WORKOUT = auto()
+    YOGA = auto()
     FOOTBALL = auto()
     MUSIC = auto()
     CONSOLE = auto()
@@ -31,6 +33,7 @@ class Activity(StrEnum):
 WEEKDAY = {
     0: Activity.SLEEP,
     7: Activity.COFFEE,
+    8: Activity.WORKOUT,
     9: Activity.CODE,
     12: Activity.READ,
     13: Activity.CODE,
@@ -44,6 +47,7 @@ WEEKDAY = {
 WEEKEND = {
     0: Activity.SLEEP,
     9: Activity.COFFEE,
+    10: Activity.YOGA,
     11: Activity.READ,
     13: Activity.MUSIC,
     15: Activity.FOOTBALL,
@@ -177,6 +181,11 @@ class Scene:
     def at_desk(self) -> bool:
         """Tell if I use the PC."""
         return self.doing in {Activity.CODE, Activity.PC}
+
+    @cached_property
+    def exercising(self) -> bool:
+        """Tell if I need the floor in front of the kitchen island."""
+        return self.doing in {Activity.WORKOUT, Activity.YOGA}
 
     @cached_property
     def at_tv(self) -> bool:

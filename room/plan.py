@@ -17,4 +17,5 @@ MOON_LAMP: Point = (134, 192)
 PAPER_LAMP = 271  # Middle.
 CHAIR: Point = (152, 184)  # Top left of its back.
 READING_LAMP: Point = (177, 183)  # Middle of the light under its shade.
+YOGA_MAT: Point = (14, 209)  # Top left.
 ROUND_MIRROR: Point = (332, 79)

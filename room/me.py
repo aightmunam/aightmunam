@@ -2,13 +2,14 @@
 
 from dataclasses import dataclass
 
-from .brushes import barca_stripes, football
+from .brushes import barca_stripes, football, slant
 from .canvas import Canvas, Draw
 from .colors import (
     BLUE,
     BURGUNDY,
     CARAMEL,
     CORAL,
+    GLINT,
     GOLD,
     IVORY,
     LEATHER_DARK,
@@ -28,11 +29,13 @@ from .colors import (
 from .layer import Layer
 from .lounge import beanbag_body
 from .motion import Motion
-from .plan import BED, CHAIR, SOFA
+from .plan import BED, CHAIR, SOFA, YOGA_MAT
 from .scene import Activity, Scene, Season
 
 SKIN, SKIN_DARK, EYE, MUSTACHE = "#c68e63", "#a8734b", "#1c1414", "#46291f"
 PAPER = "#f4ead2"
+SHORTS = "#33457a"
+MAT, MAT_EDGE = "#7a5ea8", "#4f3b75"
 # Tie and stripe, Monday to Sunday.
 TIES = (
     (RED, "#e9a04e"),
@@ -225,7 +228,7 @@ HAIR_BACK = [
     ".##.##o##.##..",
     ".#...##....#..",
 ]
-ASLEEP = (  # My head on the pillow, from the side: "k" is skin, "n" its shade, "e" the eyelid.
+SIDE = (  # My head from the side, with my face up: "k" is skin, "n" its shade, "e" the eyelid.
     "..........k.....",
     "...###kkkkkmkk..",
     "..#o##kkkkkmmkk.",
@@ -237,6 +240,20 @@ ASLEEP = (  # My head on the pillow, from the side: "k" is skin, "n" its shade, 
     "##o##o##o#..kkkk",
     ".##.##.##.......",
 )
+
+HAIR_DOWN = (  # My head between my arms, upside down.
+    "...kkkk....",
+    "..#kkkkk...",
+    ".##kmmmk#..",
+    "#o#kkkkk##.",
+    "##okekek#o#",
+    "#o##kkk##o#",
+    "###o###o###",
+    ".#o##o##o#.",
+    "..##.##.#..",
+)
+
+SIDE_COLORS = CURLS | {"k": SKIN, "n": SKIN_DARK, "m": MUSTACHE, "e": EYE}
 
 BOOK = (  # Open, from outside: the back, the spine and the front with its title.
     "######gg#gggg#",
@@ -262,6 +279,13 @@ def head(s: Layer, x: int, y: int) -> None:
 def face(s: Layer, x: int, y: int) -> None:
     """My mustache. The eyes depend on what I do."""
     s.art(x, y, FACE, {"n": SKIN_DARK, "m": MUSTACHE})
+
+
+def shut_eyes(s: Layer, x: int, y: int) -> None:
+    """Closed eyes, for a head at (x, y)."""
+    for eye in (2, 6):
+        s.rect(x + eye, y + 6, 2, 1, SKIN)
+        s.rect(x + eye, y + 7, 2, 1, EYE)
 
 
 def head_back(s: Layer, x: int, y: int) -> None:
@@ -358,8 +382,7 @@ def blanket(s: Layer, lift: int) -> None:
 
 def sleep(room: Canvas) -> None:
     """In bed on my back, breathing slowly."""
-    colors = CURLS | {"k": SKIN, "n": SKIN_DARK, "m": MUSTACHE, "e": EYE}
-    room.layer().art(7, 78, ASLEEP, colors)
+    room.layer().art(7, 78, SIDE, SIDE_COLORS)
     for moving, lift in zip(room.flip(4), (0, 1), strict=True):
         blanket(moving, lift)
     for n in range(3):
@@ -441,9 +464,7 @@ def music(room: Canvas) -> None:
         wear.arm(moving, x + 11, y + 13, 8, 3, with_watch=True)
         head(moving, x, y + nod)
         headphones(moving, x, y + nod)
-        for eye in (2, 6):
-            moving.rect(x + eye, y + 6 + nod, 2, 1, EYE)
-            moving.rect(x + eye, y + 7 + nod, 2, 1, SKIN)
+        shut_eyes(moving, x, y + nod)
         moving.rect(x + 10, y + 21 - nod, 3, 2, SKIN)
     dark = room.scene.dark
     for n in range(3):
@@ -469,11 +490,152 @@ def play_football(room: Canvas) -> None:
     football(room.layer(Motion.KEEPUP), x + 10, y + 25)
 
 
+def tee(s: Layer, x: int, y: int) -> None:
+    """A cream T-shirt with a navy collar and navy cuffs."""
+    s.rect(x - 2, y + 1, 14, 3, IVORY)
+    s.rect(x - 2, y + 4, 14, 1, NAVY)
+    s.rect(x, y, 10, 11, IVORY)
+    s.rect(x + 2, y, 6, 2, NAVY)
+    s.rect(x + 3, y, 4, 1, SKIN)
+
+
+def headband(s: Layer, x: int, y: int) -> None:
+    """A white headband with a red stripe, for a head at (x, y)."""
+    s.rect(x - 1, y + 3, 12, 1, WHITE)
+    s.rect(x - 1, y + 4, 12, 1, RED)
+
+
+def mat(s: Layer) -> None:
+    """The mat in front of the kitchen island. It is only there while I use it."""
+    x, y = YOGA_MAT
+    s.rect(x, y, 46, 2, MAT)
+    s.rect(x, y + 2, 46, 1, MAT_EDGE)
+
+
+def workout(room: Canvas) -> None:
+    """Push-ups in the first half of the hour, then dumbbells."""
+    if room.scene.now.minute < 30:
+        mat(room.layer())
+        for moving, drop in zip(room.flip(2.4), (0, 9), strict=True):
+            push_up(moving, drop)
+    else:
+        for moving, left_up in zip(room.flip(2.4), (True, False), strict=True):
+            curl(moving, left_up=left_up)
+
+
+# My body from the shoulders to the shoes: where each part ends, its color and its height.
+PLANK = (
+    (12, IVORY, 6),
+    (18, SHORTS, 5),
+    (24, SKIN, 3),
+    (25, WHITE, 3),
+    (26, RED, 3),
+    (29, WHITE, 3),
+)
+
+
+def push_up(s: Layer, drop: int) -> None:
+    """My body straight from the shoulders to the shoes, with my chest `drop` pixels down."""
+    x, floor = YOGA_MAT[0] + 14, YOGA_MAT[1]
+    chest, heels = floor - 19 + drop, floor - 6
+    for i in range(29):
+        color, h = next((color, h) for end, color, h in PLANK if i < end)
+        s.rect(x + i, chest + round((heels - chest) * i / 28), 1, h, color)
+    s.rect(x + 27, floor - 7, 2, 7, RED)
+    s.rect(x + 29, floor - 7, 1, 7, WHITE)
+    s.rect(x + 2, chest + 3, 3, floor - chest - 4, SKIN)
+    s.rect(x + 2, chest + 3, 3, 4, IVORY)
+    s.rect(x + 2, chest + 7, 3, 1, NAVY)
+    s.rect(x + 1, floor - 2, 4, 2, SKIN)
+    watch(s, x + 2, floor - 4, 3)
+    s.art(x - 14, chest - 1, SIDE[::-1], SIDE_COLORS)
+    s.rect(x - 10, chest - 1, 1, 10, WHITE)
+    s.rect(x - 9, chest, 1, 9, RED)
+
+
+def curl(s: Layer, *, left_up: bool) -> None:
+    """On my feet, with one dumbbell at my shoulder and the other one down."""
+    x, y = YOGA_MAT[0] + 16, YOGA_MAT[1] - 37
+    for leg, foot in ((1, 0), (6, 6)):
+        s.rect(x + leg, y + 26, 3, 6, SKIN)
+        s.rect(x + leg, y + 30, 3, 4, WHITE)
+        s.rect(x + leg, y + 31, 3, 1, RED)
+        s.rect(x + foot, y + 34, 4, 1, RED)
+        s.rect(x + foot, y + 35, 4, 1, WHITE)
+    s.rect(x + 1, y + 22, 8, 5, SHORTS)
+    for side in (1, 8):
+        s.rect(x + side, y + 22, 1, 5, WHITE)
+    tee(s, x, y + 11)
+    head(s, x, y)
+    headband(s, x, y)
+    for arm, hand, up in ((-2, -4, left_up), (10, 12, not left_up)):
+        s.rect(x + arm, y + 16, 2, 3, SKIN)
+        if up:
+            s.rect(x + hand, y + 13, 2, 6, SKIN)
+        else:
+            s.rect(x + arm, y + 19, 2, 3, SKIN)
+        grip = (x + hand, y + 12) if up else (x + arm, y + 21)
+        if arm > 0:
+            watch(s, grip[0], grip[1] + (2 if up else -2), 2)
+        dumbbell(s, *grip)
+
+
+def dumbbell(s: Layer, x: int, y: int) -> None:
+    """A dumbbell in a hand at (x, y)."""
+    plates = ".cc....cc.", "ccc....ccc", "cccssssccc", "ccc....ccc", ".cc....cc."
+    s.art(x - 4, y - 2, plates, {"c": CORAL, "s": GLINT})
+    s.rect(x, y - 1, 2, 3, SKIN)
+
+
+def yoga(room: Canvas) -> None:
+    """On the mat: the downward dog, then with crossed legs and eyes shut."""
+    mat(room.layer())
+    dog, lotus = room.flip(16)
+    downward_dog(dog)
+    cross_legged(lotus)
+
+
+def downward_dog(s: Layer) -> None:
+    """Hands and feet on the mat, and my hips up."""
+    x, y = YOGA_MAT
+    slant(s, (x + 26, y - 25), (x + 39, y - 5), 4, SKIN)
+    s.rect(x + 38, y - 4, 6, 3, SKIN)
+    s.rect(x + 39, y - 1, 5, 1, SKIN_DARK)
+    slant(s, (x + 25, y - 26), (x + 31, y - 17), 6, SHORTS)
+    slant(s, (x + 23, y - 27), (x + 12, y - 15), 7, IVORY)
+    slant(s, (x + 11, y - 15), (x + 4, y - 3), 3, SKIN)
+    slant(s, (x + 11, y - 15), (x + 9, y - 12), 3, IVORY)
+    s.rect(x + 2, y - 2, 5, 2, SKIN)
+    watch(s, x + 5, y - 5, 3)
+    s.art(x + 13, y - 14, HAIR_DOWN, SIDE_COLORS)
+    s.rect(x + 13, y - 9, 11, 1, RED)
+    s.rect(x + 13, y - 8, 11, 1, WHITE)
+
+
+def cross_legged(s: Layer) -> None:
+    """My hands on my knees, and my eyes shut."""
+    x, y = YOGA_MAT[0] + 18, YOGA_MAT[1] - 26
+    tee(s, x, y + 11)
+    head(s, x, y)
+    headband(s, x, y)
+    shut_eyes(s, x, y)
+    s.rect(x - 4, y + 22, 18, 1, SHORTS)
+    s.rect(x - 5, y + 23, 20, 3, SHORTS)
+    s.rect(x - 1, y + 24, 12, 2, SKIN)
+    s.rect(x + 4, y + 24, 2, 1, SKIN_DARK)
+    for elbow, hand in ((-2, -4), (10, 12)):
+        s.rect(x + elbow, y + 16, 2, 2, SKIN)
+        s.rect(x + hand, y + 17, 2, 5, SKIN)
+    watch(s, x + 12, y + 20, 2)
+
+
 # Where I am when I use neither the PC nor the TV.
 SPOTS: dict[Activity, tuple[Draw, int, int]] = {
     Activity.SLEEP: (sleep, *BED),
     Activity.READ: (read, 0, 0),
     Activity.COFFEE: (coffee, -12, 80),
+    Activity.WORKOUT: (workout, 0, 0),
+    Activity.YOGA: (yoga, 0, 0),
     Activity.MUSIC: (music, *SOFA),
     Activity.FOOTBALL: (play_football, 66, 94),
 }

@@ -19,11 +19,13 @@ class SceneTest(unittest.TestCase):
         plan = {
             "2026-06-08T06:59": Activity.SLEEP,  # A Monday.
             "2026-06-08T07:00": Activity.COFFEE,
+            "2026-06-08T08:00": Activity.WORKOUT,
             "2026-06-08T09:00": Activity.CODE,
             "2026-06-08T20:30": Activity.CONSOLE,
             "2026-06-08T23:59": Activity.SLEEP,
             "2026-06-06T08:59": Activity.SLEEP,  # A Saturday.
             "2026-06-06T09:00": Activity.COFFEE,
+            "2026-06-06T10:00": Activity.YOGA,
             "2026-06-07T23:00": Activity.READ,
         }
         for time, doing in plan.items():

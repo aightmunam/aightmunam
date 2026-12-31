@@ -56,7 +56,7 @@ def kitchen(room: Canvas) -> None:
     room.cast(s)
     s = room.layer()
     island(room, s)
-    stools(s)
+    stools(s, *((58, 76) if room.scene.exercising else (30, 47)))
     for x in DOMES:
         s.rect(x, 102, 1, 20, GRAPHITE)
         dome(s, x, 122, (2, 4, 5, 6, 6))
@@ -130,9 +130,9 @@ def marble(x: int, y: int) -> str:
     return ramp(vein, ((0.09, "#a9a19b"), (0.25, "#e2dcd4")), "#f7f4ef")
 
 
-def stools(s: Layer) -> None:
-    """Two leather stools on chrome feet."""
-    for x in (30, 47):
+def stools(s: Layer, *places: int) -> None:
+    """Leather stools on chrome feet. I move them out of the way to exercise."""
+    for x in places:
         s.rect(x, 180, 13, 3, LEATHER)
         s.rect(x, 180, 13, 1, LEATHER_LIGHT)
         s.rect(x + 6, 183, 1, 21, STEEL)
