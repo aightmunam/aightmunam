@@ -10,7 +10,8 @@ from .layer import Layer
 from .live import Weather
 from .motion import Motion
 from .pixels import GLASS_LEFT, GLASS_RIGHT, LOFT_FLOOR, SCALE, H, W
-from .scene import Party, Phase, Scene
+from .scene import Party, Phase, Scene, Season
+from .trees import trees
 
 type Sky = tuple[str, str, str, str, str]  # Top to bottom.
 
@@ -34,7 +35,7 @@ BUILDINGS = {
 }
 
 DARK, SPIRE, BRICK = "#0a0e20", "#e8c46a", "#a2523f"
-SNOW, SNOW_ROOF = "#f2f6f8", "#eef3f6"
+SNOW = "#f2f6f8"
 WINDOWS = AMBER, "#ffbf66", "#ffe6b0", "#bfe0ff"
 CLOUD = ("...ooooo......", ".ooooooooo.oo.", "oooooooooooooo", "oooooooooooooo")
 CLOUDS = (62, 18), (186, 26), (248, 12)
@@ -75,7 +76,7 @@ class Town:
     ink: str  # The buildings.
     lit: float  # Share of windows with a light on.
     day: bool
-    snow: bool
+    snow: bool  # It lies on the roofs all winter.
 
     @classmethod
     def at(cls, scene: Scene) -> "Town":
@@ -86,12 +87,18 @@ class Town:
             ink, lit = "#74818c", 0.18
         if scene.phase is Phase.NIGHT and scene.now.hour < 6:
             lit = 0.14
-        return cls(sky(scene), ink, lit, day, scene.live.weather is Weather.SNOW)
+        snow = scene.season is Season.WINTER or scene.live.weather is Weather.SNOW
+        return cls(sky(scene), ink, lit, day, snow)
 
     @property
     def near(self) -> str:
         """The color of the closest shapes."""
         return mix(self.ink, DARK, 0.12)
+
+    @property
+    def white(self) -> str:
+        """Snow in this light."""
+        return SNOW if self.day else mix(SNOW, self.ink, 0.3)
 
     def window(self, off: str) -> str:
         """A window that is lit when any window in the city is."""
@@ -112,7 +119,7 @@ class Town:
         s.rect(x, top, 1, LOFT_FLOOR - top, mix(face, self.sky[4], 0.25))
         s.rect(x + w - 1, top, 1, LOFT_FLOOR - top, mix(face, DARK, 0.25))
         if self.snow:
-            s.rect(x, top, w, 1, SNOW)
+            s.rect(x, top, w, 1, self.white)
         off = mix(face, self.sky[3] if self.day else DARK, 0.35)
         for y in range(top + 3, LOFT_FLOOR - 2, step[1]):
             for q in range(x + 2, x + w - 2, step[0]):
@@ -128,6 +135,8 @@ def city(room: Canvas) -> None:
     clouds(room)
     far_side(room, town)
     middle(room, town)
+    houses(room, town)
+    trees(room, town.near, town.white)
     riverside(room, town)
     train(room)
     if room.scene.dark:
@@ -233,18 +242,25 @@ def middle(room: Canvas, town: Town) -> None:
         s.rect(x, 122, 2, 8, town.window(mix(stone, "#1a2030", 0.4)))
 
 
-def riverside(room: Canvas, town: Town) -> None:
-    """The houses at the river, the water and the railway bridge."""
+def houses(room: Canvas, town: Town) -> None:
+    """The houses at the river."""
     s = room.layer(glow=True)
     chance = random.Random(12)
     near, day = town.near, town.day
-    roof = SNOW_ROOF if town.snow else mix("#8f4a3a", near, 0.3 if day else 0.7)
+    roof = town.white if town.snow else mix("#8f4a3a", near, 0.3 if day else 0.7)
     x = 180
     for w, top, paint in HOUSES:
         town.block(s, chance, x, top, w, mix(paint, near, 0.35 if day else 0.72), (4, 5))
         s.rect(x, top - 2, w, 2, roof)
         s.rect(x + 3, top - 5, 2, 4, near)
         x += w
+
+
+def riverside(room: Canvas, town: Town) -> None:
+    """The water and the railway bridge."""
+    s = room.layer(glow=True)
+    chance = random.Random(13)
+    near, day = town.near, town.day
     water = mix(town.sky[2], town.ink, 0.4)
     s.rect(180, 166, 110, 14, water)
     for _ in range(60):
@@ -253,6 +269,8 @@ def riverside(room: Canvas, town: Town) -> None:
         shine = mix(water, chance.choice(WINDOWS), 0.45) if town.lit else mix(water, WHITE, 0.25)
         s.rect(x, y, w, 1, shine)
     s.rect(180, 157, 110, 3, mix(BRICK, near, 0.2 if day else 0.55))
+    if town.snow:
+        s.rect(180, 157, 110, 1, town.white)
     s.rect(180, 160, 110, 1, near)
     for x in range(182, 290, 13):
         s.rect(x, 160, 3, 8, mix(BRICK, near, 0.3 if day else 0.6))

@@ -17,6 +17,7 @@ class Motion(StrEnum):
     KEEPUP = "keepup"
     RAIN = "rain"
     SNOW = "snow"
+    LEAF = "leaf"
     BOOM = "boom"
     PAGE = "page"
     LOG = "log"  # Its keyframes depend on the commits, so `upstairs.scroll` writes them.
@@ -33,6 +34,8 @@ CSS = "".join(
         "@keyframes cloud{0%,100%{transform:translateX(0)}50%{transform:translateX(24px)}}",
         "@keyframes keepup{from{transform:translateY(0)}to{transform:translateY(-88px)}}",
         f"@keyframes rain{{to{{transform:translateY({H * SCALE}px)}}}}",
+        "@keyframes leaf{0%{opacity:1;transform:translate(0,0)}80%{opacity:1}",
+        "100%{opacity:0;transform:translate(-20px,60px)}}",
         "@keyframes boom{0%{opacity:0;transform:scale(.2)}20%{opacity:1}",
         "60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}",
         "@keyframes page{0%,92%{opacity:0}94%,98%{opacity:1}100%{opacity:0}}",
@@ -41,6 +44,7 @@ CSS = "".join(
         ".zzz{animation:zzz 4.8s steps(12) infinite}.cloud{animation:cloud 60s steps(6) infinite}",
         ".keepup{animation:keepup .55s cubic-bezier(.2,.6,.4,1) infinite alternate}",
         ".rain{animation:rain .8s linear infinite}.snow{animation:rain 9s linear infinite}",
+        ".leaf{animation:leaf 5.2s steps(15) infinite}",
         ".boom{opacity:0;animation:boom 3.3s infinite}",
         ".page{opacity:0;animation:page 9s infinite}",
         "@media (prefers-reduced-motion:reduce){*{animation:none!important}}",

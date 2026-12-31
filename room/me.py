@@ -1,5 +1,7 @@
 """Me, and what I am doing at this hour."""
 
+from dataclasses import dataclass
+
 from .brushes import barca_stripes, football
 from .canvas import Canvas, Draw
 from .colors import (
@@ -26,10 +28,9 @@ from .layer import Layer
 from .lounge import beanbag_body
 from .motion import Motion
 from .plan import BED, SOFA
-from .scene import Activity, Scene
+from .scene import Activity, Scene, Season
 
 SKIN, SKIN_DARK, EYE = "#c68e63", "#a8734b", "#1c1414"
-SHIRT, SHIRT_DARK, VEST, VEST_DARK, SLACKS = LINEN, "#cfc7b8", NAVY, "#1b2338", "#a68a68"
 PAPER, PRINT = "#f4ead2", "#b7a888"
 # Tie and stripe, Monday to Sunday.
 TIES = (
@@ -41,6 +42,34 @@ TIES = (
     ("#3f8f9a", LINEN),
     ("#a8242c", LINEN),
 )
+
+
+@dataclass(frozen=True)
+class Outfit:
+    """What I wear with the tie."""
+
+    shirt: str
+    front: str  # The vest, or the shirt when it is too warm for one.
+    edge: str
+    slacks: str
+    forearm: str  # My sleeve, or my skin when the sleeves are short.
+    forearm_dark: str
+    ankle: str
+
+    def sleeve(self, s: Layer, x: int, y: int, h: int, w: int = 2) -> None:
+        """A sleeve that hangs from the shoulder. A short one ends after three pixels."""
+        s.rect(x, y, w, h, self.forearm)
+        s.rect(x, y, w, 3, self.shirt)
+
+
+SUIT = Outfit(LINEN, NAVY, "#1b2338", "#a68a68", LINEN, "#cfc7b8", "#a68a68")
+LIGHT = Outfit("#a9cbe6", "#a9cbe6", "#8db3d3", "#d8c49a", SKIN, SKIN_DARK, SKIN)
+
+
+def outfit(scene: Scene) -> Outfit:
+    """A vest and long sleeves, or a light shirt in summer."""
+    return LIGHT if scene.season is Season.SUMMER else SUIT
+
 
 # Long curly hair: "#" is hair, "o" is the light on a curl.
 CURLS = {"#": "#241c1c", "o": "#54392f"}
@@ -135,11 +164,12 @@ def shoe(scene: Scene, s: Layer, x: int, y: int, w: int = 4) -> None:
 
 def suit(scene: Scene, s: Layer, x: int, y: int, h: int = 11) -> None:
     """Shirt, vest and the tie of the day."""
+    wear = outfit(scene)
     tie, stripe = TIES[scene.now.weekday()]
-    s.rect(x, y, 10, h, SHIRT)
-    s.rect(x + 1, y + 1, 8, h - 1, VEST)
-    s.rect(x + 1, y, 1, h, VEST_DARK)
-    s.rect(x + 8, y, 1, h, VEST_DARK)
+    s.rect(x, y, 10, h, wear.shirt)
+    s.rect(x + 1, y + 1, 8, h - 1, wear.front)
+    s.rect(x + 1, y, 1, h, wear.edge)
+    s.rect(x + 8, y, 1, h, wear.edge)
     for k in range(4):
         s.rect(x + 2 + k // 2, y + k, 6 - 2 * (k // 2), 1, "#fffaf0")
     for k in range(8):
@@ -148,40 +178,37 @@ def suit(scene: Scene, s: Layer, x: int, y: int, h: int = 11) -> None:
     s.dot(x + 6, y + h - 2, GOLD)
 
 
-def arm(s: Layer, x: int, y: int, sleeve: int, hand: int, color: str = SHIRT) -> None:
-    """An arm that hangs down, with the length of its sleeve and its hand."""
-    s.rect(x, y, 2, sleeve, color)
-    s.rect(x, y + sleeve, 2, hand, SKIN)
-
-
-def from_behind(s: Layer, x: int, y: int, w: int, h: int) -> None:
+def from_behind(scene: Scene, s: Layer, x: int, y: int, w: int, h: int) -> None:
     """My back in shirt and vest."""
-    s.rect(x, y, w, h, SHIRT)
-    s.rect(x + 1, y, w - 2, h, VEST)
+    wear = outfit(scene)
+    s.rect(x, y, w, h, wear.shirt)
+    s.rect(x + 1, y, w - 2, h, wear.front)
 
 
 def at_desk(room: Canvas) -> None:
     """Typing, seen from behind."""
+    forearm = outfit(room.scene).forearm
     s = room.layer()
-    from_behind(s, 123, 74, 16, 10)
+    from_behind(room.scene, s, 123, 74, 16, 10)
     head_back(s, 126, 64)
     if room.scene.doing is Activity.PC:
         headphones(s, 126, 64)
     for hands, left, right in zip(room.flip(0.5), (0, 1), (1, 0), strict=True):
-        hands.rect(120, 75 - left, 3, 5, SHIRT)
+        hands.rect(120, 75 - left, 3, 5, forearm)
         hands.rect(119, 74 - left, 3, 2, SKIN)
-        hands.rect(139, 75 - right, 3, 5, SHIRT)
+        hands.rect(139, 75 - right, 3, 5, forearm)
         hands.rect(140, 74 - right, 3, 2, SKIN)
 
 
 def at_tv(room: Canvas) -> None:
     """In the beanbag: with the controller, or cheering in the Barcelona shirt."""
+    wear = outfit(room.scene)
     cheering = room.scene.doing is Activity.MATCH
     s = room.layer()
     if cheering:
         barca_stripes(s, 207, 98, 16, 13)
     else:
-        from_behind(s, 207, 98, 16, 13)
+        from_behind(room.scene, s, 207, 98, 16, 13)
     for moving, lift in zip(room.flip(1.6 if cheering else 0.7), (0, 1), strict=True):
         head_back(moving, 210, 88 - lift * cheering)
         if cheering:
@@ -189,8 +216,8 @@ def at_tv(room: Canvas) -> None:
                 moving.rect(x, 101 - lift * 7, 3, 7, BLUE)
                 moving.rect(x, 108 - lift * 16, 3, 2, SKIN)
         else:
-            moving.rect(204, 101 - lift, 3, 7, SHIRT)
-            moving.rect(223, 101, 3, 7, SHIRT)
+            wear.sleeve(moving, 204, 101 - lift, 7, 3)
+            wear.sleeve(moving, 223, 101, 7, 3)
     s = room.layer()
     beanbag_body(s, 113, 4.7)
 
@@ -217,11 +244,12 @@ def sleep(room: Canvas) -> None:
 
 def read(room: Canvas) -> None:
     """In bed with a book."""
+    wear = outfit(room.scene)
     s = room.layer()
-    s.rect(10, 81, 13, 10, SHIRT)
+    s.rect(10, 81, 13, 10, wear.shirt)
     head(s, 12, 70)
     blanket(s, 87)
-    s.rect(22, 83, 8, 3, SHIRT)
+    s.rect(22, 83, 8, 3, wear.forearm)
     s.rect(29, 82, 2, 3, SKIN)
     s.rect(28, 74, 14, 9, TEAL)
     s.rect(29, 73, 6, 9, PAPER)
@@ -238,20 +266,23 @@ def read(room: Canvas) -> None:
 
 def coffee(room: Canvas) -> None:
     """In the kitchen with a cup."""
+    wear = outfit(room.scene)
     s = room.layer()
     x, y = 92, 82
     suit(room.scene, s, x, y + 11)
-    s.rect(x + 1, y + 22, 8, 4, SLACKS)
+    s.rect(x + 1, y + 22, 8, 4, wear.slacks)
     s.rect(x + 1, y + 22, 8, 1, WOOD_DARK)
     s.rect(x + 4, y + 22, 2, 1, GOLD)
     for leg, foot in ((1, 0), (6, 6)):
-        s.rect(x + leg, y + 26, 3, 6, SLACKS)
+        s.rect(x + leg, y + 26, 3, 6, wear.slacks)
+        s.rect(x + leg, y + 31, 3, 1, wear.ankle)
         shoe(room.scene, s, x + foot, y + 32)
-    arm(s, x - 2, y + 12, 8, 2)
+    wear.sleeve(s, x - 2, y + 12, 8)
+    s.rect(x - 2, y + 20, 2, 2, SKIN)
     head(s, x, y)
     for moving, up in zip(room.flip(5), (0, 3), strict=True):
-        moving.rect(x + 10, y + 12, 2, 6, SHIRT)
-        moving.rect(x + 8, y + 16 - up, 4, 2, SHIRT_DARK)
+        wear.sleeve(moving, x + 10, y + 12, 6)
+        moving.rect(x + 8, y + 16 - up, 4, 2, wear.forearm_dark)
         moving.rect(x + 7, y + 13 - up, 4, 4, RED)
         moving.rect(x + 11, y + 14 - up, 1, 2, RED)
         moving.rect(x + 7, y + 13 - up, 4, 1, "#5a3422")
@@ -262,18 +293,20 @@ def coffee(room: Canvas) -> None:
 
 def music(room: Canvas) -> None:
     """On the sofa, headphones on, eyes shut."""
+    wear = outfit(room.scene)
     s = room.layer()
     x, y = 138, 71
-    s.rect(x - 2, y + 11, 14, 13, SHIRT)
-    s.rect(x - 1, y + 23, 12, 5, SLACKS)
+    s.rect(x - 2, y + 11, 14, 13, wear.shirt)
+    s.rect(x - 1, y + 23, 12, 5, wear.slacks)
     for leg in (-1, 7):
-        s.rect(x + leg, y + 28, 4, 7, SLACKS)
+        s.rect(x + leg, y + 28, 4, 7, wear.slacks)
+        s.rect(x + leg, y + 33, 4, 1, wear.ankle)
         shoe(room.scene, s, x + leg - 1, y + 34, 5)
     suit(room.scene, s, x, y + 11, 12)
-    s.rect(x - 4, y + 13, 3, 9, SHIRT)
+    wear.sleeve(s, x - 4, y + 13, 9, 3)
     s.rect(x - 3, y + 21, 3, 2, SKIN)
     for moving, nod in zip(room.flip(1.2), (0, 1), strict=True):
-        moving.rect(x + 11, y + 13, 3, 8, SHIRT)
+        wear.sleeve(moving, x + 11, y + 13, 8, 3)
         head(moving, x, y + nod)
         headphones(moving, x, y + nod)
         for eye in (2, 6):
@@ -297,7 +330,8 @@ def play_football(room: Canvas) -> None:
         s.rect(x + leg, y + 26, 3, 6, SKIN)
         s.rect(x + foot, y + 32, 4, 2, "#e8e4da")
     for side in (-2, 10):
-        arm(s, x + side, y + 12, 5, 4, BLUE)
+        s.rect(x + side, y + 12, 2, 5, BLUE)
+        s.rect(x + side, y + 17, 2, 4, SKIN)
     head(s, x, y)
     football(room.layer(Motion.KEEPUP), x + 10, y + 25)
 

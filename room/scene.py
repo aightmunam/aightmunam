@@ -69,6 +69,15 @@ PARTIES = {  # Month and day.
 }
 
 
+class Season(IntEnum):
+    """A quarter of the year. Each starts with a month: December, March, June, September."""
+
+    WINTER = 0
+    SPRING = 1
+    SUMMER = 2
+    AUTUMN = 3
+
+
 class Phase(IntEnum):
     """How light it is outside, darkest first."""
 
@@ -116,6 +125,11 @@ class Scene:
         if self.sun > -1:
             return Phase.SUNSET
         return Phase.DUSK if self.sun > -8 else Phase.NIGHT
+
+    @cached_property
+    def season(self) -> Season:
+        """The season in Berlin."""
+        return Season(self.now.month % 12 // 3)
 
     @cached_property
     def party(self) -> Party | None:
