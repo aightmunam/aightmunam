@@ -9,6 +9,7 @@ from .lamps import (
     candles,
     globes,
     paper_lamp,
+    reading_lamp,
     small_lamps,
 )
 from .layer import Layer
@@ -73,6 +74,7 @@ def furnish(room: Canvas) -> None:
     room.place(sofa, *SOFA)
     olive_tree(room)
     barcelona_chair(room)
+    reading_lamp(room)
     room.place(tv, *TV)
     room.place(beanbag, *BEANBAG)
     if scene.at_tv:

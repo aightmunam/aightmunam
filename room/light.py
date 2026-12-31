@@ -5,8 +5,8 @@ from typing import NamedTuple
 
 from .colors import NEON, WARM, rgb
 from .pixels import LOFT_FLOOR
-from .plan import DOMES, GLOBES, MOON_LAMP, PAPER_LAMP, ROUND_MIRROR, WALL_LIGHTS
-from .scene import Activity, Phase, Scene
+from .plan import DOMES, GLOBES, MOON_LAMP, PAPER_LAMP, READING_LAMP, ROUND_MIRROR, WALL_LIGHTS
+from .scene import Phase, Scene
 
 
 class Lamp(NamedTuple):
@@ -47,6 +47,7 @@ AWAKE = (
             GLOBES, ((20, 0.5), (24, 0.55), (18, 0.45)), strict=True
         )
     ),
+    Lamp(*READING_LAMP, *READING_LAMP, 34, WARM, 0.75),  # Reading lamp.
     Lamp(190, 196, 194, 198, 24, "#ff9a45", 0.8),  # Candles.
     Lamp(204, 199, 278, 199, 10, WARM, 0.6),  # Under the sofa.
     Lamp(160, 146, 180, 176, 9, WARM, 0.4),  # Shoe rack.
@@ -58,7 +59,6 @@ AWAKE = (
 PC = Lamp(100, 40, 138, 64, 34, "#6fc3ff", 0.5)
 TV = Lamp(296, 126, 340, 150, 44, "#6fdca8", 0.6)
 TV_IDLE = Lamp(296, 126, 340, 150, 24, "#8f7bd8", 0.3)
-READING = Lamp(*MOON_LAMP, *MOON_LAMP, 50, WARM, 0.4)  # Turned up, beside the chair.
 
 # How bright red, green and blue are where no lamp reaches.
 AMBIENT = {
@@ -79,8 +79,7 @@ def lit_lamps(scene: Scene) -> tuple[Lamp, ...]:
     if not scene.awake:
         return ALWAYS
     pc = (PC,) if scene.at_desk else ()
-    reading = (READING,) if scene.doing is Activity.READ else ()
-    return (*ALWAYS, *AWAKE, *pc, TV if scene.at_tv else TV_IDLE, *reading)
+    return (*ALWAYS, *AWAKE, *pc, TV if scene.at_tv else TV_IDLE)
 
 
 class Lighting:

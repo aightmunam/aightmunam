@@ -7,8 +7,9 @@ from .brushes import dome, pole
 from .canvas import Canvas
 from .colors import CARAMEL, CHROME, FLAME, GLINT, INK, STEEL, WHITE, WOOD_DARK, mix, ramp
 from .pixels import DECK_CEILING
-from .plan import GLOBES, MOON_LAMP, PAPER_LAMP, WALL_LIGHTS
+from .plan import GLOBES, MOON_LAMP, PAPER_LAMP, READING_LAMP, WALL_LIGHTS
 
+OAK_LIGHT, OAK = "#c08a55", "#8a5a33"
 PLATE = "#1a1210"  # Dark wood under the small lights.
 GLOBE_LIT = (0.35, "#fff0c4"), (0.62, "#ffd489"), (0.88, "#f5a24e")  # From the middle out.
 GLOBE_OFF = (0.3, CHROME), (0.46, "#dfe5ea"), (0.58, "#4a525d"), (0.8, "#8a705c")  # Top down.
@@ -61,6 +62,22 @@ def arc_lamp(room: Canvas) -> None:
     s.rect(218, 140, 1, 45, STEEL)
     dome(s, 258, 137, (2, 4, 6, 7, 7, 7))
     room.led(s, 252, 143, 13, 1)
+
+
+def reading_lamp(room: Canvas) -> None:
+    """A wooden lamp that leans over the Barcelona chair."""
+    s = room.layer()
+    x, y = READING_LAMP
+    s.rect(x + 7, y - 6, 1, 28, OAK_LIGHT)
+    s.rect(x + 8, y - 6, 1, 28, OAK)
+    s.rect(x + 4, y + 22, 8, 1, OAK_LIGHT)
+    s.rect(x + 4, y + 23, 8, 1, OAK)
+    s.rect(x, y - 5, 7, 1, OAK)
+    for row, half in enumerate((1, 2, 3, 4)):
+        s.rect(x - half, y - 4 + row, 2 * half + 1, 1, OAK_LIGHT)
+        s.rect(x + 1, y - 4 + row, half, 1, OAK)
+    room.led(s, x - 3, y, 7, 1)
+    room.cast(s)
 
 
 def small_lamps(room: Canvas) -> None:
