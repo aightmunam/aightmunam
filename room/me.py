@@ -21,7 +21,6 @@ from .colors import (
     SHEET,
     SOLE,
     SOOT,
-    TEAL,
     WHITE,
     WOOD_DARK,
     mix,
@@ -460,7 +459,7 @@ def read(room: Canvas) -> None:
     wear.arm(s, x - 4, y + 12, 7, 3)
     wear.arm(s, x + 11, y + 12, 7, 3, with_watch=True)
     s.rect(x - 1, y + 13, 12, 1, PAPER)
-    s.art(x - 2, y + 14, BOOK, {"#": TEAL, "d": "#174a52", "g": GOLD})
+    s.art(x - 2, y + 14, BOOK, {"#": "#d23a2e", "d": "#8c1f1c", "g": GOLD})
     for hand in (x - 3, x + 11):
         s.rect(hand, y + 18, 2, 3, SKIN)
     room.layer(Motion.PAGE).rect(x + 3, y + 11, 4, 3, PAPER)
