@@ -5,7 +5,7 @@ from datetime import timedelta
 
 from room.live import Live, Score, Weather, load
 
-from .web import NOW, Reply, commit, match, score, sky, web
+from .web import NOW, Reply, commit, match, score, sky, web, year
 
 
 class LoadTest(unittest.TestCase):
@@ -28,6 +28,16 @@ class LoadTest(unittest.TestCase):
         for reply in replies:
             with self.subTest(reply=reply), web(github=reply):
                 self.assertEqual(load().commits, ())
+
+    def test_activity_keeps_the_order_of_the_days(self) -> None:
+        with web(activity=year(["NONE", "FOURTH_QUARTILE"], ["FIRST_QUARTILE"])):
+            self.assertEqual(load().weeks, ((0, 4), (1,)))
+
+    def test_no_activity_without_a_calendar(self) -> None:
+        # GitHub answers a refused query with status 200 and a list of errors.
+        for reply in ({"errors": [{"message": "no"}]}, {"data": {"user": None}}, year(["NEW"])):
+            with self.subTest(reply=reply), web(activity=reply):
+                self.assertEqual(load().weeks, ())
 
     def test_private_commits_stay_private(self) -> None:
         hits = [commit("secret", "hush", private=True), commit("open", "hello")]

@@ -1,4 +1,4 @@
-"""A stand-in for the three web services that the room reads."""
+"""A stand-in for the web services that the room reads."""
 
 import io
 import json
@@ -16,6 +16,7 @@ NOW = datetime.now(UTC)
 # A part of the address of each source that has to be right for the answer to be about me.
 SOURCES = {
     "github": "api.github.com/search/commits?q=author:aightmunam+is:public&",
+    "activity": "api.github.com/graphql",
     "weather": "api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.40&",
     "next_match": "/eventsnext.php?id=133739",
     "last_match": "/eventslast.php?id=133739",
@@ -67,6 +68,13 @@ def score(status: str, minute: str | None = None, *, away: str = "133739") -> Re
 def sky(code: int) -> Reply:
     """Open-Meteo's reply for one WMO weather code."""
     return {"current": {"weather_code": code}}
+
+
+def year(*weeks: list[str]) -> Reply:
+    """GitHub's activity calendar with the level of each day."""
+    days = [{"contributionDays": [{"contributionLevel": day} for day in week]} for week in weeks]
+    calendar = {"contributionCalendar": {"weeks": days}}
+    return {"data": {"user": {"contributionsCollection": calendar}}}
 
 
 @contextmanager

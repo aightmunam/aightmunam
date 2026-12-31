@@ -11,9 +11,10 @@ from xml.etree import ElementTree as ET
 
 from room.__main__ import main
 
-from .web import Reply, commit, match, score, sky, web
+from .web import Reply, commit, match, score, sky, web, year
 
 SVG = "{http://www.w3.org/2000/svg}"
+NIGHT = "2026-06-08T23:30"
 CEILING, HEIGHT = 32, 864  # Rows of the drawing, in SVG units. The glass starts at the ceiling.
 
 
@@ -102,6 +103,18 @@ class RoomTest(unittest.TestCase):
         evening = "2026-06-08T18:30"
         soon = match("events", timedelta(days=-3))
         self.assertNotEqual(self.draw(evening, next_match=soon), self.draw(evening))
+
+    def test_a_busy_day_lights_its_own_window(self) -> None:
+        drawings = {
+            self.draw(NIGHT, activity=year(*weeks))
+            for weeks in (
+                [["NONE"] * 7] * 53,
+                [["NONE"] * 7] * 52 + [["FIRST_QUARTILE"]],
+                [["NONE"] * 7] * 52 + [["FOURTH_QUARTILE"]],
+                [["NONE"] * 7] * 52 + [["NONE", "FOURTH_QUARTILE"]],
+            )
+        }
+        self.assertEqual(len(drawings), 4)
 
     def test_fireworks_only_on_a_party_night(self) -> None:
         nights = {"2026-12-31": True, "2026-08-14": True, "2026-10-03": True, "2026-12-30": False}

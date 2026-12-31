@@ -21,6 +21,11 @@ COMMITS_URL = (
     f"https://api.github.com/search/commits?q=author:{USER}+is:public"
     "&sort=author-date&order=desc&per_page=20"
 )
+ACTIVITY_URL = "https://api.github.com/graphql"
+ACTIVITY = f"""{{ user(login: "{USER}") {{ contributionsCollection {{ contributionCalendar {{
+  weeks {{ contributionDays {{ contributionLevel }} }}
+}} }} }} }}"""
+LEVELS = ("NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE")
 WEATHER_URL = (
     "https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.40&current=weather_code"
 )
@@ -28,6 +33,9 @@ MATCH_URL = "https://www.thesportsdb.com/api/v1/json/123/{feed}.php?id={team}"
 SCORES_URL = "https://www.thesportsdb.com/api/v1/json/123/livescore.php?s=Soccer"
 NOT_STARTED = "NS"
 IN_PLAY = {"1H", "HT", "2H", "ET", "BT", "P"}  # Halves, breaks, extra time and penalties.
+
+
+type Week = tuple[int, ...]  # How busy each day was, from 0 to 4, Sunday first.
 
 
 class Weather(StrEnum):
@@ -72,14 +80,16 @@ class Live:
     weather: Weather = Weather.CLEAR
     playing: Score | None = None
     fixture: Fixture | None = None
+    weeks: tuple[Week, ...] = ()  # The last year on GitHub, oldest first.
 
 
-def get(url: str, token: str | None = None) -> dict[str, Any]:
-    """Fetch one JSON object."""
+def get(url: str, token: str | None = None, query: str | None = None) -> dict[str, Any]:
+    """Fetch one JSON object. A GraphQL query goes in the body."""
     headers = {"User-Agent": "pixel-room"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    with urlopen(Request(url, headers=headers), timeout=15) as reply:
+    body = json.dumps({"query": query}).encode() if query else None
+    with urlopen(Request(url, body, headers), timeout=15) as reply:
         found: dict[str, Any] = json.load(reply)
     return found
 
@@ -100,6 +110,15 @@ def commits() -> tuple[Commit, ...]:
         if item["repository"]["owner"]["login"] == USER and not item["repository"]["private"]
     ]
     return tuple([commit for commit in found if commit.when <= now][:SHOWN])
+
+
+def activity() -> tuple[Week, ...]:
+    """How busy I was on each day of the last year: the graph on my GitHub profile."""
+    user = get(ACTIVITY_URL, os.environ.get("GITHUB_TOKEN"), ACTIVITY)["data"]["user"]
+    return tuple(
+        tuple(LEVELS.index(day["contributionLevel"]) for day in week["contributionDays"])
+        for week in user["contributionsCollection"]["contributionCalendar"]["weeks"]
+    )
 
 
 def weather() -> Weather:
@@ -191,4 +210,5 @@ def load() -> Live:
         attempt(weather, default.weather),
         match_now(planned, attempt(scoreboard, None), now),
         min(ahead, key=lambda match: match.start, default=None),
+        attempt(activity, default.weeks),
     )

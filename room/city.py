@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from .canvas import Canvas
 from .colors import AMBER, TERRACOTTA, WHITE, mix
 from .layer import Layer
-from .live import Weather
+from .live import Weather, Week
 from .motion import Motion
 from .pixels import GLASS_LEFT, GLASS_RIGHT, LOFT_FLOOR, SCALE, H, W
 from .scene import Party, Phase, Scene, Season
@@ -35,6 +35,7 @@ BUILDINGS = {
 }
 
 DARK, SPIRE, BRICK = "#0a0e20", "#e8c46a", "#a2523f"
+OFFICE_LIGHT = "#ffe08a"
 SNOW = "#f2f6f8"
 WINDOWS = AMBER, "#ffbf66", "#ffe6b0", "#bfe0ff"
 CLOUD = ("...ooooo......", ".ooooooooo.oo.", "oooooooooooooo", "oooooooooooooo")
@@ -53,6 +54,8 @@ FIREWORKS = {
     Party.PAKISTAN: ("#3fd07f", WHITE),
     Party.GERMANY: ("#ffcf3f", "#ff4a4a"),
 }
+GLOW = (0, 0.4, 0.65, 0.9, 1)  # The light in a window, by how busy I was that day.
+OFFICES, FLOORS = (84, 80, 86, 82), 13  # The top of each tower, and its weeks.
 TOWER = 230  # Left edge of the television tower's mast.
 
 
@@ -115,17 +118,25 @@ class Town:
         step: tuple[int, int] = (3, 4),
     ) -> None:
         """One building, with a window every `step` pixels."""
-        s.rect(x, top, w, LOFT_FLOOR - top, face)
-        s.rect(x, top, 1, LOFT_FLOOR - top, mix(face, self.sky[4], 0.25))
-        s.rect(x + w - 1, top, 1, LOFT_FLOOR - top, mix(face, DARK, 0.25))
-        if self.snow:
-            s.rect(x, top, w, 1, self.white)
-        off = mix(face, self.sky[3] if self.day else DARK, 0.35)
+        self.walls(s, x, top, w, face)
+        off = self.unlit(face)
         for y in range(top + 3, LOFT_FLOOR - 2, step[1]):
             for q in range(x + 2, x + w - 2, step[0]):
                 if chance.random() < 0.8:
                     color = chance.choice(WINDOWS) if chance.random() < self.lit else off
                     s.rect(q, y, 1 if step[0] < 4 else 2, 2, color)
+
+    def walls(self, s: Layer, x: int, top: int, w: int, face: str) -> None:
+        """A building without windows."""
+        s.rect(x, top, w, LOFT_FLOOR - top, face)
+        s.rect(x, top, 1, LOFT_FLOOR - top, mix(face, self.sky[4], 0.25))
+        s.rect(x + w - 1, top, 1, LOFT_FLOOR - top, mix(face, DARK, 0.25))
+        if self.snow:
+            s.rect(x, top, w, 1, self.white)
+
+    def unlit(self, face: str) -> str:
+        """A dark window in a wall."""
+        return mix(face, self.sky[3] if self.day else DARK, 0.35)
 
 
 def city(room: Canvas) -> None:
@@ -228,6 +239,7 @@ def middle(room: Canvas, town: Town) -> None:
         if chance.random() < 0.4:
             s.rect(x + w // 2, top - 6, 1, 6, tone)
         x += w + chance.choice((0, 0, 1))
+    offices(s, town, room.scene.live.weeks)
     copper = mix("#5fa08f", town.ink, 0.25 if town.day else 0.62)
     stone = mix("#b7ab98", town.ink, 0.3 if town.day else 0.7)
     s.rect(247, 118, 34, 60, stone)
@@ -240,6 +252,24 @@ def middle(room: Canvas, town: Town) -> None:
         s.rect(x, 110, 1, 3, SPIRE)
     for x in range(256, 274, 4):
         s.rect(x, 122, 2, 8, town.window(mix(stone, "#1a2030", 0.4)))
+
+
+def offices(s: Layer, town: Town, weeks: tuple[Week, ...]) -> None:
+    """My year on GitHub: a tower for each quarter, a floor for each week, a window for each day.
+
+    The towers grow. The newest week is the top floor of the tower on the right.
+    """
+    face = mix(town.ink, DARK, 0.3)
+    off = town.unlit(face)
+    year = weeks[-len(OFFICES) * FLOORS :]
+    for n, week in enumerate(year):
+        tower, floor = divmod(n, FLOORS)
+        x, top = 186 + tower * 17, OFFICES[tower]
+        if floor == 0:
+            town.walls(s, x, top, 17, face)
+        y = top + 3 * (FLOORS - floor)
+        for day, level in enumerate(week):
+            s.rect(x + 2 + day * 2, y, 1, 2, mix(off, OFFICE_LIGHT, GLOW[level]))
 
 
 def houses(room: Canvas, town: Town) -> None:
