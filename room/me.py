@@ -31,7 +31,7 @@ from .motion import Motion
 from .plan import BED, CHAIR, SOFA
 from .scene import Activity, Scene, Season
 
-SKIN, SKIN_DARK, EYE = "#c68e63", "#a8734b", "#1c1414"
+SKIN, SKIN_DARK, EYE, MUSTACHE = "#c68e63", "#a8734b", "#1c1414", "#46291f"
 PAPER = "#f4ead2"
 # Tie and stripe, Monday to Sunday.
 TIES = (
@@ -225,22 +225,18 @@ HAIR_BACK = [
     ".##.##o##.##..",
     ".#...##....#..",
 ]
-HAIR_PILLOW = [
-    "...##.##.##..",
-    ".##o###o###..",
-    "##o##o###o##.",
-    "#o####o......",
-    "###o#........",
-    "#o##.........",
-    "##o#.........",
-    "#o##.........",
-    "###o.........",
-    "#o##.........",
-    "##o#.........",
-    "#o###o##.....",
-    "##o#..###o...",
-    ".#.#...#.#...",
-]
+ASLEEP = (  # My head on the pillow, from the side: "k" is skin, "n" its shade, "e" the eyelid.
+    "..........k.....",
+    "...###kkkkkmkk..",
+    "..#o##kkkkkmmkk.",
+    ".##o##kkekkmmkk.",
+    "##o##o#kekkkkkk.",
+    "#o##o##okkkkkkn.",
+    "##o##o##kkknnnkk",
+    "#o##o##o##.nkkkk",
+    "##o##o##o#..kkkk",
+    ".##.##.##.......",
+)
 
 BOOK = (  # Open, from outside: the back, the spine and the front with its title.
     "######gg#gggg#",
@@ -265,7 +261,7 @@ def head(s: Layer, x: int, y: int) -> None:
 
 def face(s: Layer, x: int, y: int) -> None:
     """My mustache. The eyes depend on what I do."""
-    s.art(x, y, FACE, {"n": SKIN_DARK, "m": "#46291f"})
+    s.art(x, y, FACE, {"n": SKIN_DARK, "m": MUSTACHE})
 
 
 def head_back(s: Layer, x: int, y: int) -> None:
@@ -351,25 +347,24 @@ def at_tv(room: Canvas) -> None:
     beanbag_body(s, 113, 4.7)
 
 
-def blanket(s: Layer, top: int) -> None:
-    """The blanket, pulled up to `top`."""
-    s.rect(20, top, 35, 97 - top, BURGUNDY)
-    s.rect(20, top, 4, 97 - top, SHEET)
+def blanket(s: Layer, lift: int) -> None:
+    """The blanket over my chest, my legs and my feet."""
+    for x, w, top in ((22, 5, 84), (27, 9, 83), (36, 13, 85), (49, 6, 83)):
+        s.rect(x, top - lift, w, 97 - top + lift, BURGUNDY)
+        s.rect(x, top - lift, w, 1, "#a8404c")
+    s.rect(22, 84 - lift, 4, 13 + lift, SHEET)
+    s.rect(26, 91, 29, 1, "#66242f")
 
 
 def sleep(room: Canvas) -> None:
-    """In bed, breathing slowly."""
-    s = room.layer()
-    s.rect(11, 80, 9, 8, SKIN)
-    s.art(7, 77, HAIR_PILLOW, CURLS)
-    face(s, 13, 85)
-    for eye in (13, 17):
-        s.rect(eye, 83, 2, 1, EYE)
-    for moving, top in zip(room.flip(4), (84, 83), strict=True):
-        blanket(moving, top)
+    """In bed on my back, breathing slowly."""
+    colors = CURLS | {"k": SKIN, "n": SKIN_DARK, "m": MUSTACHE, "e": EYE}
+    room.layer().art(7, 78, ASLEEP, colors)
+    for moving, lift in zip(room.flip(4), (0, 1), strict=True):
+        blanket(moving, lift)
     for n in range(3):
         z = room.layer(Motion.RISE, delay=n * 1.6, glow=True)
-        z.art(20 + n * 5, 74 - n * 4, ("zzzz", "..z.", ".z..", "zzzz"), {"z": "#e6ebff"})
+        z.art(22 + n * 5, 72 - n * 4, ("zzzz", "..z.", ".z..", "zzzz"), {"z": "#e6ebff"})
 
 
 def seated(scene: Scene, s: Layer, x: int, y: int) -> Outfit:
