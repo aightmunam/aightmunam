@@ -189,14 +189,14 @@ DRAPED = Outfit(
 HOODIE = Outfit(  # Only seen from behind.
     front=HOODIE_BACK,
     back=HOODIE_BACK,
-    top="#8d93a1",
-    trim="#6b7180",
-    shirt="#a9aebb",
+    top="#f2b632",
+    trim="#b07a1a",
+    shirt="#ffd873",
     slacks=SHORTS,
-    sleeve="#8d93a1",
-    forearm="#8d93a1",
-    forearm_dark="#6b7180",
-    cuff="#6b7180",
+    sleeve="#f2b632",
+    forearm="#f2b632",
+    forearm_dark="#b07a1a",
+    cuff="#b07a1a",
     ankle=WHITE,
 )
 
