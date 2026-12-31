@@ -3,8 +3,9 @@
 import unittest
 
 from room.canvas import Canvas, Draw
-from room.live import Live, Weather
+from room.live import Commit, Live, Weather
 from room.lounge import book_pile
+from room.me import BLAZER, HOODIE, outfit
 from room.umbrella import umbrella
 
 from .test_scene import at
@@ -19,6 +20,12 @@ def size(thing: Draw, time: str, live: Live | None = None) -> int:
 
 class DetailsTest(unittest.TestCase):
     """The details follow the day and the weather."""
+
+    def test_hoodie_only_for_late_night_coding(self) -> None:
+        for time, expected in (("2026-12-30T23:30", HOODIE), ("2026-12-31T23:30", BLAZER)):
+            with self.subTest(time=time):
+                live = Live((Commit("loft", "Fix", at(time).now),))
+                self.assertIs(outfit(at(time, live)), expected)
 
     def test_book_pile_grows_through_the_month(self) -> None:
         days = (1, 3, 4, 16, 28, 31)

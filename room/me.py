@@ -206,7 +206,7 @@ def outfit(scene: Scene) -> Outfit:
 
     When I code past my bedtime, I wear a hoodie.
     """
-    if scene.up_late:
+    if scene.doing is Activity.CODE and scene.up_late:
         return HOODIE
     if scene.season is Season.SUMMER:
         return DRAPED
@@ -374,7 +374,7 @@ def at_desk(room: Canvas) -> None:
     forearm = outfit(room.scene).forearm
     s = room.layer()
     from_behind(room.scene, s, 123, 74, 10)
-    if room.scene.up_late:
+    if outfit(room.scene) is HOODIE:
         s.art(124, 63, HOOD, CURLS | HOODIE.colors(room.scene))
     else:
         head_back(s, 126, 64)
