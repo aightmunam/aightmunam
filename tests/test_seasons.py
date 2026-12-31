@@ -4,7 +4,7 @@ import unittest
 
 from room.city import Town
 from room.live import Live, Weather
-from room.me import outfit
+from room.me import BLAZER, DRAPED, KNIT, outfit
 from room.picture import draw
 from room.scene import Season
 
@@ -36,7 +36,17 @@ class SeasonsTest(unittest.TestCase):
         self.assertFalse(Town.at(at("2026-04-14T10:00")).snow)
         self.assertTrue(Town.at(at("2026-04-14T10:00", Live(weather=Weather.SNOW))).snow)
 
-    def test_no_vest_in_summer(self) -> None:
-        summer, winter = outfit(at("2026-07-14T10:00")), outfit(at("2026-01-14T10:00"))
-        self.assertEqual(summer.front, summer.shirt)
-        self.assertNotEqual(winter.front, winter.shirt)
+    def test_clothes_fit_the_day_and_the_season(self) -> None:
+        for day, clothes in (
+            ("2026-01-14", BLAZER),
+            ("2026-01-17", KNIT),
+            ("2026-07-14", DRAPED),
+            ("2026-07-18", DRAPED),
+        ):
+            with self.subTest(day=day):
+                self.assertIs(outfit(at(f"{day}T10:00")), clothes)
+
+    def test_clothes_have_whole_rows(self) -> None:
+        for clothes in (BLAZER, KNIT, DRAPED):
+            self.assertEqual({len(row) for row in clothes.front}, {10})
+            self.assertEqual({len(row) for row in clothes.back}, {16})

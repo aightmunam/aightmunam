@@ -16,12 +16,10 @@ from .colors import (
     GOLD,
     IVORY,
     LEATHER,
-    SCREEN_RED,
     SHEET,
     SOOT,
     STEEL,
     TEAL,
-    WHITE,
     WOOD_DARK,
     WOOD_LIGHT,
     mix,
@@ -62,7 +60,6 @@ AERON = (  # The mesh back, the pad for the lower back, the arms and the seat.
 CUP = ("ooo.", "cccc", "ccc.")
 CUPS = (111, IVORY), (145, CORAL), (107, TEAL), (115, GOLD), (141, IVORY)  # In order of use.
 PER_CUP = 6  # Things done on GitHub.
-GUN, BLOOD = "#2d3036", "#8f2020"
 
 REPO_COLOR, MESSAGE_COLOR = "#7ee0a1", "#dbe4f0"
 MONITOR: Box = (108, 46, 42, 25)
@@ -94,7 +91,7 @@ def bed(room: Canvas) -> None:
 
 
 def desk(room: Canvas) -> None:
-    """The desk and the gaming PC. The screen shows a game, or else my commits."""
+    """The desk and the gaming PC. The screen always shows my commits."""
     s = room.layer()
     s.rect(106, 76, 57, 3, WOOD_LIGHT)
     s.rect(106, 78, 57, 1, WOOD_DARK)
@@ -108,10 +105,7 @@ def desk(room: Canvas) -> None:
     cups(room, s)
     for x, y, w in ((108, 71, 42), (120, 74, 20), (107, 79, 55)):  # Screen, keyboard and desk.
         light_strip(room, x, y, w)
-    if room.scene.doing is Activity.PC:
-        screen_shooter(room)
-    else:
-        screen_commits(room)
+    screen_commits(room)
 
 
 def tower(room: Canvas, s: Layer) -> None:
@@ -227,23 +221,3 @@ def scroll(count: int) -> str:
         f"<style>@keyframes log{{{stops}100%{{transform:translateY(-{count * BLOCK}px)}}}}"
         f".log{{animation:log {count * HOLD}s infinite}}</style>"
     )
-
-
-def screen_shooter(room: Canvas) -> None:
-    """A shooter in the desert."""
-    s = room.layer(glow=True)
-    left, top, wide, high = MONITOR
-    s.rect(left, top, wide, 14, "#e0a165")
-    s.rect(left, top + 14, wide, high - 14, "#7a5a45")
-    for x, y, w in ((109, 52, 9), (139, 50, 11), (122, 56, 6)):
-        s.rect(x, y, w, 60 - y, "#a86f4b")
-    s.rect(141, 65, 9, 6, GUN)
-    s.rect(138, 64, 6, 2, GUN)
-    s.rect(110, 68, 10, 1, SCREEN_RED)
-    a, b = room.flip(1.4, glow=True)
-    a.rect(133, 57, 2, 4, BLOOD)
-    b.rect(122, 58, 2, 4, BLOOD)
-    b.rect(136, 63, 2, 2, "#fff0a0")
-    s = room.layer(glow=True)
-    for x, y in ((131, 56), (131, 60), (129, 58), (133, 58)):
-        s.dot(x, y, WHITE)

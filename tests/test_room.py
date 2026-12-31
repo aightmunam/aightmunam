@@ -160,8 +160,11 @@ class RoomTest(unittest.TestCase):
         self.assertIn("<title>My room at 21:37 in Berlin</title>", self.draw("2026-06-08T21:37"))
 
     def test_new_commits_change_the_screen(self) -> None:
-        time = "2026-06-08T10:00"
-        self.assertNotEqual(self.draw(time, commits=("one",)), self.draw(time, commits=("two",)))
+        for hour in (3, 10, 21):  # Asleep, at work, and at the PC in the evening.
+            time = f"2026-06-08T{hour:02}:00"
+            with self.subTest(time=time):
+                one, two = (self.draw(time, commits=(text,)) for text in ("one", "two"))
+                self.assertNotEqual(one, two)
 
     def test_motion_stops_on_request(self) -> None:
         self.assertIn(
