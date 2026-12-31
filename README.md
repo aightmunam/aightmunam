@@ -1,6 +1,6 @@
 # Hi, I'm Munam 👋
 
-<img src="https://raw.githubusercontent.com/aightmunam/aightmunam/output/room.svg" width="100%" alt="Pixel art of a loft with glass walls that look out on Berlin, drawn at my current time there. I follow my day in it, with a gaming PC, a console, a guitar, records, books and a lot of shoes around me. On the walls are Tool and Led Zeppelin art, a Barcelona shirt, and a Pakistani flag with a clock that shows the time there. The PC screen shows my latest public commits.">
+<a href="https://github.com/aightmunam/aightmunam/tree/main/room" title="See the code that draws this room"><img src="https://raw.githubusercontent.com/aightmunam/aightmunam/output/room.svg" width="100%" alt="Pixel art of a loft with glass walls that look out on Berlin, drawn at my current time there. I follow my day in it, with a gaming PC, a console, a guitar, records, books and a lot of shoes around me. On the walls are Tool and Led Zeppelin art, a Barcelona shirt, and a Pakistani flag with a clock that shows the time there. The PC screen shows my latest public commits."></a>
 
 *Senior software engineer. System design nerd. Figuring out how much of our work agents can do.*
 
