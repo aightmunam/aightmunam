@@ -1,0 +1,49 @@
+[project]
+name = "pixel-room"
+version = "0"
+description = "Draws my loft as an animated SVG for my profile"
+requires-python = ">=3.12"
+
+[dependency-groups]
+dev = ["mypy==2.5.0", "ruff==0.17.8"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = [
+    "ANN",
+    "ARG",
+    "B",
+    "C4",
+    "C90",
+    "D",
+    "E501",
+    "FBT",
+    "I",
+    "N",
+    "PERF",
+    "PIE",
+    "PLR",
+    "RET",
+    "RUF",
+    "SIM",
+    "UP",
+]
+ignore = [
+    "D401", # A docstring here names the thing that the function draws.
+    "PLR0913", # A shape needs a place, a size and a color.
+    "PLR0917", # Same reason: x, y, w, h read well by position.
+    "PLR2004", # Pixel coordinates are data, not magic values.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D102"] # The name of a test says what it claims.
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["room", "tests"]

@@ -1,0 +1,318 @@
+"""Me, and what I am doing at this hour."""
+
+from .brushes import barca_stripes, football
+from .canvas import Canvas, Draw
+from .colors import (
+    BLUE,
+    BURGUNDY,
+    CARAMEL,
+    CORAL,
+    GOLD,
+    IVORY,
+    LEATHER_DARK,
+    LINEN,
+    NAVY,
+    ORANGE,
+    OXBLOOD,
+    RED,
+    SHEET,
+    SOLE,
+    SOOT,
+    TEAL,
+    WHITE,
+    WOOD_DARK,
+)
+from .layer import Layer
+from .lounge import beanbag_body
+from .motion import Motion
+from .plan import BED, SOFA
+from .scene import Activity, Scene
+
+SKIN, SKIN_DARK, EYE = "#c68e63", "#a8734b", "#1c1414"
+SHIRT, SHIRT_DARK, VEST, VEST_DARK, SLACKS = LINEN, "#cfc7b8", NAVY, "#1b2338", "#a68a68"
+PAPER, PRINT = "#f4ead2", "#b7a888"
+# Tie and stripe, Monday to Sunday.
+TIES = (
+    (RED, "#e9a04e"),
+    ("#2f6f5a", "#e8d8a8"),
+    (ORANGE, "#7a2a14"),
+    ("#7a2e5a", "#e8b0a0"),
+    ("#e2a63c", BURGUNDY),
+    ("#3f8f9a", LINEN),
+    ("#a8242c", LINEN),
+)
+
+# Long curly hair: "#" is hair, "o" is the light on a curl.
+CURLS = {"#": "#241c1c", "o": "#54392f"}
+HAIR_FRONT = [
+    "...##.##.##...",
+    "..##o###o###..",
+    ".#o###o###o##.",
+    "###o####o###o#",
+    "#o###o####o###",
+    "###o##o..##o##",
+    "##o........###",
+    "#o#........#o#",
+    "###........o##",
+    ".#o........##.",
+    "###........#o#",
+    "#o##......#o##",
+    "##o........###",
+    "#o#........#o#",
+    ".##........o#.",
+    ".#..........#.",
+]
+HAIR_BACK = [
+    *HAIR_FRONT[:5],
+    "###o##o###o###",
+    "##o####o####o#",
+    "#o###o####o###",
+    "####o###o###o#",
+    ".#o###o###o##.",
+    "###o####o###o#",
+    "#o###o####o###",
+    "###o###o###o##",
+    "#o###o###o###.",
+    ".##.##o##.##..",
+    ".#...##....#..",
+]
+HAIR_PILLOW = [
+    "...##.##.##..",
+    ".##o###o###..",
+    "##o##o###o##.",
+    "#o####o......",
+    "###o#........",
+    "#o##.........",
+    "##o#.........",
+    "#o##.........",
+    "###o.........",
+    "#o##.........",
+    "##o#.........",
+    "#o###o##.....",
+    "###o###o##...",
+    "o###.##o##...",
+    "##o#..###o...",
+    ".#.#...#.#...",
+]
+
+
+def head(s: Layer, x: int, y: int) -> None:
+    """My face, from the front."""
+    s.rect(x + 1, y + 4, 8, 6, SKIN)
+    s.rect(x + 3, y + 6, 1, 2, EYE)
+    s.rect(x + 6, y + 6, 1, 2, EYE)
+    s.rect(x + 2, y + 10, 6, 1, SKIN_DARK)
+    s.art(x - 2, y - 1, HAIR_FRONT, CURLS)
+
+
+def head_back(s: Layer, x: int, y: int) -> None:
+    """My hair, from behind."""
+    s.art(x - 2, y - 1, HAIR_BACK, CURLS)
+
+
+def headphones(s: Layer, x: int, y: int) -> None:
+    """Red headphones for a head at (x, y)."""
+    s.rect(x + 1, y - 1, 8, 1, CORAL)
+    for band, cup in ((0, -1), (9, 9)):
+        s.rect(x + band, y, 1, 3, CORAL)
+        s.rect(x + cup, y + 3, 2, 5, CORAL)
+
+
+def shoe(scene: Scene, s: Layer, x: int, y: int, w: int = 4) -> None:
+    """Boots in rain or snow, loafers on weekdays, sneakers at the weekend."""
+    if scene.wet:
+        s.rect(x, y - 2, w, 4, LEATHER_DARK)
+        s.rect(x, y - 2, w, 1, CARAMEL)
+        s.rect(x, y + 1, w, 1, SOLE)
+    elif scene.now.weekday() < 5:
+        s.rect(x, y, w, 2, OXBLOOD)
+        s.dot(x + w // 2, y, GOLD)
+        s.rect(x, y + 1, w, 1, "#2a0f12")
+    else:
+        s.rect(x, y, w, 1, RED)
+        s.rect(x, y + 1, w, 1, WHITE)
+
+
+def suit(scene: Scene, s: Layer, x: int, y: int, h: int = 11) -> None:
+    """Shirt, vest and the tie of the day."""
+    tie, stripe = TIES[scene.now.weekday()]
+    s.rect(x, y, 10, h, SHIRT)
+    s.rect(x + 1, y + 1, 8, h - 1, VEST)
+    s.rect(x + 1, y, 1, h, VEST_DARK)
+    s.rect(x + 8, y, 1, h, VEST_DARK)
+    for k in range(4):
+        s.rect(x + 2 + k // 2, y + k, 6 - 2 * (k // 2), 1, "#fffaf0")
+    for k in range(8):
+        s.rect(x + 4, y + k, 2, 1, stripe if k % 3 == 2 else tie)
+    s.rect(x + 3, y, 4, 1, tie)
+    s.dot(x + 6, y + h - 2, GOLD)
+
+
+def arm(s: Layer, x: int, y: int, sleeve: int, hand: int, color: str = SHIRT) -> None:
+    """An arm that hangs down, with the length of its sleeve and its hand."""
+    s.rect(x, y, 2, sleeve, color)
+    s.rect(x, y + sleeve, 2, hand, SKIN)
+
+
+def from_behind(s: Layer, x: int, y: int, w: int, h: int) -> None:
+    """My back in shirt and vest."""
+    s.rect(x, y, w, h, SHIRT)
+    s.rect(x + 1, y, w - 2, h, VEST)
+
+
+def at_desk(room: Canvas) -> None:
+    """Typing, seen from behind."""
+    s = room.layer()
+    from_behind(s, 123, 74, 16, 10)
+    head_back(s, 126, 64)
+    if room.scene.doing is Activity.PC:
+        headphones(s, 126, 64)
+    for hands, left, right in zip(room.flip(0.5), (0, 1), (1, 0), strict=True):
+        hands.rect(120, 75 - left, 3, 5, SHIRT)
+        hands.rect(119, 74 - left, 3, 2, SKIN)
+        hands.rect(139, 75 - right, 3, 5, SHIRT)
+        hands.rect(140, 74 - right, 3, 2, SKIN)
+
+
+def at_tv(room: Canvas) -> None:
+    """In the beanbag: with the controller, or cheering in the Barcelona shirt."""
+    cheering = room.scene.doing is Activity.MATCH
+    s = room.layer()
+    if cheering:
+        barca_stripes(s, 207, 98, 16, 13)
+    else:
+        from_behind(s, 207, 98, 16, 13)
+    for moving, lift in zip(room.flip(1.6 if cheering else 0.7), (0, 1), strict=True):
+        head_back(moving, 210, 88 - lift * cheering)
+        if cheering:
+            for x in (204, 223):
+                moving.rect(x, 101 - lift * 7, 3, 7, BLUE)
+                moving.rect(x, 108 - lift * 16, 3, 2, SKIN)
+        else:
+            moving.rect(204, 101 - lift, 3, 7, SHIRT)
+            moving.rect(223, 101, 3, 7, SHIRT)
+    s = room.layer()
+    beanbag_body(s, 113, 4.7)
+
+
+def blanket(s: Layer, top: int) -> None:
+    """The blanket, pulled up to `top`."""
+    s.rect(20, top, 35, 97 - top, BURGUNDY)
+    s.rect(20, top, 4, 97 - top, SHEET)
+
+
+def sleep(room: Canvas) -> None:
+    """In bed, breathing slowly."""
+    s = room.layer()
+    s.rect(11, 80, 9, 8, SKIN)
+    s.art(7, 77, HAIR_PILLOW, CURLS)
+    s.rect(13, 85, 2, 1, "#3a2620")
+    s.rect(17, 85, 2, 1, "#3a2620")
+    for moving, top in zip(room.flip(4), (84, 83), strict=True):
+        blanket(moving, top)
+    for n in range(3):
+        z = room.layer(Motion.RISE, delay=n * 1.6, glow=True)
+        z.art(20 + n * 5, 74 - n * 4, ("zzzz", "..z.", ".z..", "zzzz"), {"z": "#e6ebff"})
+
+
+def read(room: Canvas) -> None:
+    """In bed with a book."""
+    s = room.layer()
+    s.rect(10, 81, 13, 10, SHIRT)
+    head(s, 12, 70)
+    blanket(s, 87)
+    s.rect(22, 83, 8, 3, SHIRT)
+    s.rect(29, 82, 2, 3, SKIN)
+    s.rect(28, 74, 14, 9, TEAL)
+    s.rect(29, 73, 6, 9, PAPER)
+    s.rect(36, 73, 5, 9, PAPER)
+    for y in (75, 77, 79):
+        s.rect(30, y, 4, 1, PRINT)
+        s.rect(37, y, 3, 1, PRINT)
+    tie, stripe = TIES[room.scene.now.weekday()]
+    s.rect(15, 81, 4, 1, tie)
+    s.rect(16, 82, 2, 5, tie)
+    s.rect(16, 84, 2, 1, stripe)
+    room.layer(Motion.PAGE).rect(33, 71, 4, 10, "#fffaf0")
+
+
+def coffee(room: Canvas) -> None:
+    """In the kitchen with a cup."""
+    s = room.layer()
+    x, y = 92, 82
+    suit(room.scene, s, x, y + 11)
+    s.rect(x + 1, y + 22, 8, 4, SLACKS)
+    s.rect(x + 1, y + 22, 8, 1, WOOD_DARK)
+    s.rect(x + 4, y + 22, 2, 1, GOLD)
+    for leg, foot in ((1, 0), (6, 6)):
+        s.rect(x + leg, y + 26, 3, 6, SLACKS)
+        shoe(room.scene, s, x + foot, y + 32)
+    arm(s, x - 2, y + 12, 8, 2)
+    head(s, x, y)
+    for moving, up in zip(room.flip(5), (0, 3), strict=True):
+        moving.rect(x + 10, y + 12, 2, 6, SHIRT)
+        moving.rect(x + 8, y + 16 - up, 4, 2, SHIRT_DARK)
+        moving.rect(x + 7, y + 13 - up, 4, 4, RED)
+        moving.rect(x + 11, y + 14 - up, 1, 2, RED)
+        moving.rect(x + 7, y + 13 - up, 4, 1, "#5a3422")
+    for n in range(2):
+        steam = room.layer(Motion.RISE, delay=n * 2.4)
+        steam.art(x + 12 + n * 2, y + 8 - n * 2, ("o.", ".o", "o."), {"o": IVORY})
+
+
+def music(room: Canvas) -> None:
+    """On the sofa, headphones on, eyes shut."""
+    s = room.layer()
+    x, y = 138, 71
+    s.rect(x - 2, y + 11, 14, 13, SHIRT)
+    s.rect(x - 1, y + 23, 12, 5, SLACKS)
+    for leg in (-1, 7):
+        s.rect(x + leg, y + 28, 4, 7, SLACKS)
+        shoe(room.scene, s, x + leg - 1, y + 34, 5)
+    suit(room.scene, s, x, y + 11, 12)
+    s.rect(x - 4, y + 13, 3, 9, SHIRT)
+    s.rect(x - 3, y + 21, 3, 2, SKIN)
+    for moving, nod in zip(room.flip(1.2), (0, 1), strict=True):
+        moving.rect(x + 11, y + 13, 3, 8, SHIRT)
+        head(moving, x, y + nod)
+        headphones(moving, x, y + nod)
+        for eye in (2, 6):
+            moving.rect(x + eye, y + 6 + nod, 2, 1, SKIN)
+            moving.rect(x + eye, y + 7 + nod, 2, 1, EYE)
+        moving.rect(x + 10, y + 21 - nod, 3, 2, SKIN)
+    dark = room.scene.dark
+    for n in range(3):
+        note = room.layer(Motion.RISE, delay=n * 1.6, glow=dark)
+        color = "#ffd98a" if dark else SOOT
+        note.art(151 + n * 3, 69 - n * 3, (".oo", ".o.", "oo.", "oo."), {"o": color})
+
+
+def play_football(room: Canvas) -> None:
+    """Keepy-uppies in the Barcelona kit."""
+    s = room.layer()
+    x, y = 214, 80
+    barca_stripes(s, x, y + 11, 10, 11)
+    s.rect(x + 1, y + 22, 8, 4, BLUE)
+    for leg, foot in ((1, 0), (6, 6)):
+        s.rect(x + leg, y + 26, 3, 6, SKIN)
+        s.rect(x + foot, y + 32, 4, 2, "#e8e4da")
+    for side in (-2, 10):
+        arm(s, x + side, y + 12, 5, 4, BLUE)
+    head(s, x, y)
+    football(room.layer(Motion.KEEPUP), x + 10, y + 25)
+
+
+# Where I am when I use neither the PC nor the TV.
+SPOTS: dict[Activity, tuple[Draw, int, int]] = {
+    Activity.SLEEP: (sleep, *BED),
+    Activity.READ: (read, *BED),
+    Activity.COFFEE: (coffee, -12, 80),
+    Activity.MUSIC: (music, *SOFA),
+    Activity.FOOTBALL: (play_football, 66, 94),
+}
+
+
+def me(room: Canvas) -> None:
+    """Me, away from the screens."""
+    if room.scene.doing in SPOTS:
+        room.place(*SPOTS[room.scene.doing])

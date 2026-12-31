@@ -1,0 +1,40 @@
+name: room
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["room/**", ".github/workflows/room.yml"]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: room
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: mkdir out && python3 -m room out/room.svg
+      # One commit, replaced each time, so the drawings leave no history on main.
+      - working-directory: out
+        run: |
+          git init -q -b output
+          git add room.svg
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Draw the room"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" output
+      # GitHub stops schedules after 60 quiet days. This resets the count.
+      - if: always()
+        run: gh workflow enable room.yml --repo "$GITHUB_REPOSITORY"

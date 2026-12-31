@@ -1,12 +1,15 @@
 # Hi, I'm Munam 👋
 
+<img src="https://raw.githubusercontent.com/aightmunam/aightmunam/output/room.svg" width="100%" alt="Pixel art of a loft with glass walls that look out on Berlin, drawn at my current time there. I follow my day in it, with a gaming PC, a console, a guitar, records, books and a lot of shoes around me. On the walls are Tool and Led Zeppelin art, a Barcelona shirt, and a Pakistani flag with a clock that shows the time there. The PC screen shows my latest public commits.">
+
 *Senior software engineer. System design nerd. Figuring out how much of our work agents can do.*
 
-On the design side: how the pieces fit, where they break, and what it costs to
-change them later. On the agent side: what it takes to trust them with real
-work. Not just code: triage, QA, audits, the report nobody wants to write.
+**Built:** [rig](https://github.com/aightmunam/rig) (one app copy per git worktree) · [dotfiles](https://github.com/aightmunam/dotfiles) (one harness for Claude Code, Codex and Gemini CLI) · [Shipping with Claude Code](https://github.com/aightmunam/claude-code-harness-engineering-talk) (talk) · [study apps](https://github.com/aightmunam/study-apps) (for my German exams)
 
-## Opinions I hold (for now)
+**Exploring in 2026:** unattended agents, multi-agent orchestration, evals.
+
+<details>
+<summary>Opinions I hold (for now)</summary>
 
 - **Agents read synonyms as different things.** One word for one meaning, one
   instruction per sentence. Vague prose gives vague behaviour.
@@ -20,17 +23,7 @@ work. Not just code: triage, QA, audits, the report nobody wants to write.
 - **Context is the bottleneck, not intelligence.** Long tasks survive on written
   handoffs, not on longer chats.
 
-Tools I've built for this:
-- [rig](https://github.com/aightmunam/rig): runs one copy of an app per git
-  worktree, so parallel agents can each launch, test and prove their change
-  without clashing.
-- [dotfiles](https://github.com/aightmunam/dotfiles): one shared harness for
-  Claude Code, Codex and Gemini CLI.
-- [Shipping with Claude Code](https://github.com/aightmunam/claude-code-harness-engineering-talk): a talk on all of the above.
-
-**In 2026 I'm exploring** unattended agents, multi-agent orchestration, evals,
-and how system design changes when agents are part of the system.
-Also learning German (I built [offline study apps](https://github.com/aightmunam/study-apps) for my exams).
+</details>
 
 <sub>Python · Django · FastAPI · Postgres · GCP · Terraform · Go · still stumbling my way through life, now with better tooling</sub>
 

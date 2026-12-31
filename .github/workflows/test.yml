@@ -1,0 +1,25 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+    paths: &code ["room/**", "tests/**", "pyproject.toml", ".github/workflows/test.yml"]
+  pull_request:
+    paths: *code
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12" # The version that room.yml draws with.
+      - run: pip install --group dev
+      - run: ruff check --output-format=github .
+      - run: ruff format --check .
+      - run: mypy
+      - run: python3 -m unittest discover -s tests -t . -v
