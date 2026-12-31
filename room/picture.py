@@ -14,17 +14,18 @@ from .lamps import (
 )
 from .layer import Layer
 from .loft import curtain, rail, shell, stair
-from .lounge import barcelona_chair, beanbag, sofa, spare_ball, table
+from .lounge import barcelona_chair, beanbag, book_pile, sofa, spare_ball, table
 from .me import at_desk, at_tv, me
 from .mirrors import round_mirror, tall_mirror
 from .motion import CSS
 from .music import guitar, record_corner
 from .pixels import SCALE, H, W, blocks, box_path, path
 from .plan import BEANBAG, BED, DESK, SOFA, TV
-from .plants import kitchen_pothos, monstera, olive_tree, snake_plant, window_pothos
+from .plants import kitchen_pothos, monstera, olive_tree, snake_plant, streak_plant, window_pothos
 from .scene import Scene
 from .shoes import shoe_ledge, shoe_rack
 from .tv import tv
+from .umbrella import umbrella
 from .upstairs import MONITOR, bed, chair, desk
 from .wall_art import (
     d20_print,
@@ -34,6 +35,7 @@ from .wall_art import (
     lahore_clock,
     rocket_print,
     tool_canvas,
+    truck_art,
     zeppelin_print,
 )
 
@@ -43,6 +45,8 @@ def furnish(room: Canvas) -> None:
     scene = room.scene
     curtain(room)
     kitchen(room)
+    streak_plant(room)
+    truck_art(room)
     frames(room)
     room.place(zeppelin_print, -13, -9)
     room.place(rocket_print, -179, 28)
@@ -67,6 +71,7 @@ def furnish(room: Canvas) -> None:
     small_lamps(room)
     shoe_rack(room)
     stair(room)
+    umbrella(room)
     window_pothos(room)
     kitchen_pothos(room)
     arc_lamp(room)
@@ -74,6 +79,7 @@ def furnish(room: Canvas) -> None:
     room.place(sofa, *SOFA)
     olive_tree(room)
     barcelona_chair(room)
+    book_pile(room)
     reading_lamp(room)
     room.place(tv, *TV)
     room.place(beanbag, *BEANBAG)

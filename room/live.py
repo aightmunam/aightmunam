@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from http.client import HTTPException
+from itertools import takewhile
 from typing import Any, NamedTuple
 from urllib.request import Request, urlopen
 
@@ -81,6 +82,13 @@ class Score(NamedTuple):
     clock: str = ""
 
 
+class Streak(NamedTuple):
+    """My last run of busy days on GitHub."""
+
+    days: int
+    idle: int  # Whole days since it ended. Today does not count, because it is not over.
+
+
 @dataclass(frozen=True)
 class Live:
     """What the outside world says right now."""
@@ -90,6 +98,16 @@ class Live:
     playing: Score | None = None
     fixture: Fixture | None = None
     weeks: tuple[Week, ...] = ()  # The last year on GitHub, oldest first.
+
+    @property
+    def streak(self) -> Streak:
+        """How many days in a row I did something, and for how long I have done nothing."""
+        busy = [day.level > 0 for week in reversed(self.weeks) for day in reversed(week)]
+        if True not in busy:
+            return Streak(0, len(busy))
+        quiet = busy.index(True)
+        days = sum(1 for _ in takewhile(bool, busy[quiet:]))
+        return Streak(days, max(0, quiet - 1))
 
 
 def get(url: str, token: str | None = None, query: str | None = None) -> dict[str, Any]:

@@ -2,7 +2,7 @@
 
 import math
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from enum import IntEnum, StrEnum, auto
 from functools import cached_property
 from zoneinfo import ZoneInfo
@@ -10,6 +10,8 @@ from zoneinfo import ZoneInfo
 from .live import Live, Weather
 
 BERLIN, LAT, LON = ZoneInfo("Europe/Berlin"), 52.52, 13.40
+STILL_UP = timedelta(minutes=90)  # A commit keeps me out of bed for this long.
+TEA_TIME = range(16, 18)
 NEW_MOON, LUNATION = datetime(2000, 1, 6, 18, 14, tzinfo=UTC), 29.530588853  # Days.
 
 
@@ -154,13 +156,27 @@ class Scene:
         """What I do now."""
         if self.live.playing:
             return Activity.MATCH
+        if self.planned is Activity.SLEEP and self.party is Party.NEW_YEAR:
+            return Activity.MUSIC
+        return Activity.CODE if self.up_late else self.planned
+
+    @cached_property
+    def planned(self) -> Activity:
+        """What my plan says for this hour."""
         plan = WEEKEND if self.now.weekday() >= 5 else WEEKDAY
-        planned = plan[max(hour for hour in plan if hour <= self.now.hour)]
-        return (
-            Activity.MUSIC
-            if self.party is Party.NEW_YEAR and planned is Activity.SLEEP
-            else planned
+        return plan[max(hour for hour in plan if hour <= self.now.hour)]
+
+    @cached_property
+    def up_late(self) -> bool:
+        """Tell if I should sleep, but a new commit says that I still write code."""
+        return self.planned is Activity.SLEEP and any(
+            timedelta(0) <= self.now - commit.when < STILL_UP for commit in self.live.commits
         )
+
+    @cached_property
+    def tea_time(self) -> bool:
+        """Tell if chai is on the stove."""
+        return self.now.hour in TEA_TIME
 
     @cached_property
     def dark(self) -> bool:
@@ -198,6 +214,11 @@ class Scene:
         return self.live.weather is Weather.CLEAR
 
     @cached_property
+    def raining(self) -> bool:
+        """Tell if I came home with a wet umbrella."""
+        return self.live.weather in {Weather.RAIN, Weather.STORM}
+
+    @cached_property
     def wet(self) -> bool:
         """Tell if it rains or snows."""
-        return self.live.weather in {Weather.RAIN, Weather.STORM, Weather.SNOW}
+        return self.raining or self.live.weather is Weather.SNOW

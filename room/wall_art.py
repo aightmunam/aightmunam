@@ -10,6 +10,49 @@ from .layer import Layer
 
 NIGHT_PAPER, FLAG_GREEN, FLAG_WHITE, SHIRT_PAPER = "#17343f", "#0d5a34", "#f4f2ea", "#ece6d8"
 BARCA_GOLD = "#edbb00"
+TRUCK_ART = (  # The left half. The right half mirrors it.
+    "......y",
+    "..y..yr",
+    ".yryyrr",
+    "yyyyyyy",
+    "yrbrbrb",
+    "yyyyyyy",
+    "ytttttt",
+    "rttttpp",
+    "yttppww",
+    "rttpwyy",
+    "yttppww",
+    "rtgttpp",
+    "yggttgg",
+    "rtggggg",
+    "ytttttg",
+    "yyyyyyy",
+    "obobobo",
+    "yyyyyyy",
+    "rnnnnnn",
+    "ynwwwnn",
+    "rwwkkwn",
+    "ynwwwnn",
+    "rnnnnnn",
+    "yyyyyyy",
+    "yrwrwrw",
+    "yyyyyyy",
+    "s.s.s.s",
+    "s...s..",
+)
+TRUCK_PAINT = {
+    "y": "#f6c22f",
+    "r": "#d3222a",
+    "b": "#1f6fc4",
+    "t": "#0f8a86",
+    "p": "#ef5a9a",
+    "w": "#fff7e6",
+    "g": "#7cc243",
+    "o": "#ee7a22",
+    "n": "#1d2f7a",
+    "k": SOOT,
+    "s": CHROME,
+}
 CENTER, VOID, PUPIL = "#f3e4c8", "#241a2c", "#14121a"
 SPIRAL = (0.55, RUST), (0.9, "#e9a04e"), (1.1, "#f0d9b0"), (1.6, "#5b2740")
 
@@ -102,6 +145,13 @@ def football_shirt(room: Canvas) -> None:
         s.rect(x, 24, 3, 1, BARCA_GOLD)
     s.rect(277, 17, 5, 1, BARCA_GOLD)
     s.rect(278, 17, 3, 2, SHIRT_PAPER)
+    room.cast(s)
+
+
+def truck_art(room: Canvas) -> None:
+    """A painted panel from a Pakistani truck: a crown, a flower, two eyes and a chain fringe."""
+    s = room.layer()
+    s.art(98, 112, [half + half[::-1] for half in TRUCK_ART], TRUCK_PAINT)
     room.cast(s)
 
 

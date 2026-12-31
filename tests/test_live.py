@@ -33,6 +33,19 @@ class LoadTest(unittest.TestCase):
         with web(activity=year(["NONE", "FOURTH_QUARTILE"], ["FIRST_QUARTILE"], today=9)):
             self.assertEqual(load().weeks, ((Day(0, 0), Day(4, 0)), (Day(1, 9),)))
 
+    def test_streak(self) -> None:
+        busy, quiet = "FIRST_QUARTILE", "NONE"
+        for weeks, streak in (
+            ([[quiet, busy], [busy, busy]], (3, 0)),
+            ([[busy, busy], [busy, quiet]], (3, 0)),  # Today is not over yet.
+            ([[busy, busy, quiet, quiet, quiet]], (2, 2)),
+            ([[busy, quiet, busy]], (1, 0)),
+            ([[quiet, quiet]], (0, 2)),
+        ):
+            with self.subTest(weeks=weeks), web(activity=year(*weeks)):
+                self.assertEqual(load().streak, streak)
+        self.assertEqual(Live().streak, (0, 0))
+
     def test_no_activity_without_a_calendar(self) -> None:
         # GitHub answers a refused query with status 200 and a list of errors.
         for reply in ({"errors": [{"message": "no"}]}, {"data": {"user": None}}, year(["NEW"])):

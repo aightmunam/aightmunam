@@ -8,6 +8,7 @@ from .colors import (
     CARAMEL,
     CHROME,
     CORAL,
+    CREAM,
     GLINT,
     HERB,
     IRON,
@@ -17,10 +18,14 @@ from .colors import (
     NAVY,
     OLIVE,
     OLIVE_LIGHT,
+    RUST,
     SCREEN_BLUE,
     SCREEN_RED,
+    SOOT,
     STEEL,
+    TEAL,
     WHITE,
+    mix,
 )
 from .layer import Layer
 from .plan import CHAIR
@@ -42,6 +47,8 @@ CONTROLLER_COLORS = {
     "r": SCREEN_RED,
     "g": "#5fc27a",
 }
+PILE = TEAL, CORAL, CARAMEL, NAVY, OLIVE, BURGUNDY, "#e2a63c", "#8fb0b3", RUST, "#6b4a7a"
+DAYS_PER_BOOK, STACK = 3, 5
 ORCHID = (
     "..w.p..",
     ".wwpp..",
@@ -97,6 +104,19 @@ def barcelona_chair(room: Canvas) -> None:
             s.rect(left, y + 14 + q, 2, 1, IRON)
     pad(s, x + 1, y, 23, 13)
     pad(s, x - 1, y + 13, 27, 5)
+    room.cast(s)
+
+
+def book_pile(room: Canvas) -> None:
+    """What I read this month, on the floor next to the chair. It starts again on the first."""
+    s = room.layer()
+    for n, color in enumerate(PILE[: (room.scene.now.day - 1) // DAYS_PER_BOOK + 1]):
+        stack, level = divmod(n, STACK)
+        x = CHAIR[0] - 10 - stack * 11 + (0, 1, 0, 2, 1)[level]
+        y, w = CHAIR[1] + 25 - level * 2, (9, 8, 9, 7, 8)[level]
+        s.rect(x, y, w, 2, color)
+        s.rect(x, y + 1, w, 1, mix(color, SOOT, 0.35))
+        s.dot(x + 2 + level % 2 * 3, y, CREAM)
     room.cast(s)
 
 

@@ -1,9 +1,9 @@
 """What I do and how light it is at a given Berlin time."""
 
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from room.live import Live, Score
+from room.live import Commit, Live, Score, Weather
 from room.scene import BERLIN, Activity, Party, Phase, Scene, moon_age
 
 
@@ -50,6 +50,33 @@ class SceneTest(unittest.TestCase):
     def test_i_stay_up_on_new_year(self) -> None:
         self.assertTrue(at("2027-01-01T00:30").awake)
         self.assertFalse(at("2027-01-01T03:00").awake)
+
+    def test_a_new_commit_keeps_me_up(self) -> None:
+        def night(time: str, minutes: int, playing: Score | None = None) -> Activity:
+            when = at(time).now - timedelta(minutes=minutes)
+            return at(time, Live((Commit("loft", "Fix", when),), playing=playing)).doing
+
+        self.assertIs(night("2026-06-09T01:30", 20), Activity.CODE)
+        self.assertIs(night("2026-06-09T01:30", 90), Activity.SLEEP)
+        self.assertIs(night("2026-06-08T12:30", 20), at("2026-06-08T12:30").doing)
+        self.assertIs(night("2027-01-01T00:30", 20), Activity.MUSIC)
+        self.assertIs(night("2026-06-09T01:30", 20, Score("Barcelona", "Getafe")), Activity.MATCH)
+
+    def test_chai_in_the_late_afternoon(self) -> None:
+        for time, tea in (("15:59", False), ("16:00", True), ("17:59", True), ("18:00", False)):
+            with self.subTest(time=time):
+                self.assertIs(at(f"2026-06-08T{time}").tea_time, tea)
+
+    def test_snow_needs_boots_but_no_umbrella(self) -> None:
+        for weather, raining, wet in (
+            (Weather.RAIN, True, True),
+            (Weather.STORM, True, True),
+            (Weather.SNOW, False, True),
+            (Weather.CLOUDY, False, False),
+        ):
+            with self.subTest(weather=weather):
+                scene = at("2026-06-08T12:00", Live(weather=weather))
+                self.assertEqual((scene.raining, scene.wet), (raining, wet))
 
     def test_light_follows_the_season(self) -> None:
         self.assertIs(at("2026-06-20T20:30").phase, Phase.LOW_SUN)

@@ -108,6 +108,24 @@ class RoomTest(unittest.TestCase):
         self.assertEqual(len({none, one, two, five}), 4)
         self.assertEqual((one, five), (still_one, most))
 
+    def test_details_plant_follows_my_streak(self) -> None:
+        busy, quiet = ["FIRST_QUARTILE"], ["NONE"]
+        calendars = (
+            [quiet],
+            [busy * 4],
+            [busy * 12],
+            [busy * 40],
+            [busy * 12 + quiet * 3],
+            [busy * 12 + quiet * 9],
+        )
+        time = "2026-06-08T12:00"
+        drawings = {self.draw(time, activity=year(*weeks)) for weeks in calendars}
+        self.assertEqual(len(drawings), len(calendars))
+
+    def test_details_chai_steams_at_tea_time(self) -> None:
+        self.assertIn("zzz", motions(self.draw("2026-06-08T16:30")))
+        self.assertNotIn("zzz", motions(self.draw("2026-06-08T15:30")))
+
     def test_moon_changes_with_the_day(self) -> None:
         # Two clear nights at the same hour, half a month apart.
         self.assertNotEqual(self.draw("2026-01-03T23:30"), self.draw("2026-01-18T23:30"))

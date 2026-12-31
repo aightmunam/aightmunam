@@ -96,6 +96,8 @@ BLAZER_BACK = ("ttttttttdttttttt",) * 13
 KNIT_BACK = ("stdttdttttdttdts", "sttddttttttddtts") * 6 + ("snnnnnnnnnnnnnns",)
 DRAPED_BACK = ("ttdttdttttdttdtt", "tttddttttttddttt") * 4 + ("ssssssssssssssss",) * 5
 
+HOODIE_BACK = ("tttttttttttttttt",) * 13
+
 
 @dataclass(frozen=True)
 class Outfit:
@@ -185,8 +187,28 @@ DRAPED = Outfit(
 )
 
 
+HOODIE = Outfit(  # Only seen from behind.
+    front=HOODIE_BACK,
+    back=HOODIE_BACK,
+    top="#8d93a1",
+    trim="#6b7180",
+    shirt="#a9aebb",
+    slacks=SHORTS,
+    sleeve="#8d93a1",
+    forearm="#8d93a1",
+    forearm_dark="#6b7180",
+    cuff="#6b7180",
+    ankle=WHITE,
+)
+
+
 def outfit(scene: Scene) -> Outfit:
-    """A blazer on weekdays, a cable-knit vest at the weekend, and rolled sleeves in summer."""
+    """A blazer on weekdays, a cable-knit vest at the weekend, and rolled sleeves in summer.
+
+    When I code past my bedtime, I wear a hoodie.
+    """
+    if scene.up_late:
+        return HOODIE
     if scene.season is Season.SUMMER:
         return DRAPED
     return KNIT if scene.now.weekday() >= 5 else BLAZER
@@ -228,6 +250,22 @@ HAIR_BACK = [
     ".##.##o##.##..",
     ".#...##....#..",
 ]
+HOOD = (  # Up, from behind, with some curls below it.
+    "....tttttt....",
+    "..tttttttttt..",
+    ".ttttttsttttt.",
+    ".ttttttsttttt.",
+    "tttttttstttttt",
+    "tttttttstttttt",
+    "tttttttstttttt",
+    "tttttttstttttt",
+    "tttttttstttttt",
+    "dttttttstttttd",
+    ".dtttttsttttd.",
+    "#oddttttttdd#o",
+    "##o#dddddd#o##",
+    ".#.#......#.#.",
+)
 SIDE = (  # My head from the side, with my face up: "k" is skin, "n" its shade, "e" the eyelid.
     "..........k.....",
     "...###kkkkkmkk..",
@@ -337,7 +375,10 @@ def at_desk(room: Canvas) -> None:
     forearm = outfit(room.scene).forearm
     s = room.layer()
     from_behind(room.scene, s, 123, 74, 10)
-    head_back(s, 126, 64)
+    if room.scene.up_late:
+        s.art(124, 63, HOOD, CURLS | HOODIE.colors(room.scene))
+    else:
+        head_back(s, 126, 64)
     if room.scene.doing is Activity.PC:
         headphones(s, 126, 64)
     for hands, left, right in zip(room.flip(0.5), (0, 1), (1, 0), strict=True):
