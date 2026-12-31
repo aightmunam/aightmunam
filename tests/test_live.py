@@ -3,9 +3,9 @@
 import unittest
 from datetime import timedelta
 
-from room.live import Live, Weather, load
+from room.live import Live, Score, Weather, load
 
-from .web import NOW, Reply, commit, match, sky, web
+from .web import NOW, Reply, commit, match, score, sky, web
 
 
 class LoadTest(unittest.TestCase):
@@ -73,12 +73,44 @@ class LoadTest(unittest.TestCase):
                 self.subTest(minutes=minutes),
                 web(next_match=match("events", timedelta(minutes=minutes))),
             ):
-                self.assertIs(load().match_on, on)
+                self.assertIs(load().playing is not None, on)
 
     def test_match_that_moved_to_the_results(self) -> None:
         with web(next_match={"events": None}, last_match=match("results", timedelta(minutes=30))):
-            self.assertTrue(load().match_on)
+            self.assertIsNotNone(load().playing)
 
     def test_no_match_planned(self) -> None:
         with web(next_match={"events": None}, last_match={"results": None}):
-            self.assertFalse(load().match_on)
+            self.assertIsNone(load().playing)
+
+    def test_live_score(self) -> None:
+        shown = {("2H", "74"): "74'", ("HT", "45"): "HT", ("1H", None): "1H"}
+        for (status, minute), clock in shown.items():
+            with self.subTest(status=status), web(scores=score(status, minute)):
+                self.assertEqual(load().playing, Score("Espanyol", "Barcelona", (1, 2), clock))
+
+    def test_score_of_another_team(self) -> None:
+        with web(scores=score("2H", "74", away="1")):
+            self.assertIsNone(load().playing)
+
+    def test_live_status_beats_the_calendar(self) -> None:
+        # Kick-off was 100 minutes ago, so the calendar alone says that they still play.
+        started = match("events", timedelta(minutes=100))
+        for status, on in (("FT", False), ("PST", False), ("NS", True), ("2H", True)):
+            with self.subTest(status=status), web(next_match=started, scores=score(status)):
+                self.assertIs(load().playing is not None, on)
+
+    def test_match_without_live_scores_has_no_goals(self) -> None:
+        with web(next_match=match("events", timedelta(minutes=30))):
+            self.assertEqual(load().playing, Score("Espanyol", "Barcelona"))
+
+    def test_next_match_is_in_the_future(self) -> None:
+        for days, ahead in ((-3, True), (3, False)):
+            with self.subTest(days=days), web(next_match=match("events", timedelta(days=days))):
+                self.assertIs(load().fixture is not None, ahead)
+
+    def test_postponed_match_is_not_next(self) -> None:
+        moved = match("events", timedelta(days=-3))
+        moved["events"][0]["strPostponed"] = "yes"
+        with web(next_match=moved):
+            self.assertIsNone(load().fixture)

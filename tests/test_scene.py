@@ -3,7 +3,7 @@
 import unittest
 from datetime import datetime
 
-from room.live import Live
+from room.live import Live, Score
 from room.scene import BERLIN, Activity, Party, Phase, Scene
 
 
@@ -31,7 +31,9 @@ class SceneTest(unittest.TestCase):
                 self.assertIs(at(time).doing, doing)
 
     def test_a_match_beats_the_plan(self) -> None:
-        self.assertIs(at("2026-06-08T10:00", Live(match_on=True)).doing, Activity.MATCH)
+        self.assertIs(
+            at("2026-06-08T10:00", Live(playing=Score("Barcelona", "Getafe"))).doing, Activity.MATCH
+        )
 
     def test_new_year_night(self) -> None:
         for time, party in (

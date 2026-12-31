@@ -12,9 +12,11 @@ from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
-from .live import Weather, load
+from .live import Score, Weather, load
 from .picture import draw
 from .scene import BERLIN, Scene
+
+PREVIEW = Score("Barcelona", "Real Madrid", (2, 1), "74'")  # Made up, for `--match`.
 
 
 def moment(text: str) -> datetime:
@@ -36,7 +38,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         parser.error("--weather and --match need a time")
     live = load()
     if args.time:
-        live = replace(live, weather=args.weather or Weather.CLEAR, match_on=args.match)
+        playing = PREVIEW if args.match else None
+        live = replace(live, weather=args.weather or Weather.CLEAR, playing=playing)
     scene = Scene(args.time or datetime.now(BERLIN), live)
     args.target.write_text(draw(scene), encoding="utf-8")
 

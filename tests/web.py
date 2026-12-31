@@ -19,6 +19,7 @@ SOURCES = {
     "weather": "api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.40&",
     "next_match": "/eventsnext.php?id=133739",
     "last_match": "/eventslast.php?id=133739",
+    "scores": "/livescore.php?s=Soccer",
 }
 
 
@@ -39,7 +40,28 @@ def commit(
 
 def match(key: str, ago: timedelta) -> Reply:
     """A football reply with one match that started this long ago."""
-    return {key: [{"strTimestamp": f"{NOW - ago:%Y-%m-%dT%H:%M:%S}"}]}
+    event = {
+        "strHomeTeam": "Espanyol",
+        "strAwayTeam": "Barcelona",
+        "strTimestamp": f"{NOW - ago:%Y-%m-%dT%H:%M:%S}",
+        "strPostponed": "no",
+    }
+    return {key: [event]}
+
+
+def score(status: str, minute: str | None = None, *, away: str = "133739") -> Reply:
+    """The live scores with one match that stands at 1-2."""
+    event = {
+        "idHomeTeam": "133734",
+        "idAwayTeam": away,
+        "strHomeTeam": "Espanyol",
+        "strAwayTeam": "Barcelona",
+        "intHomeScore": "1",
+        "intAwayScore": "2",
+        "strStatus": status,
+        "strProgress": minute,
+    }
+    return {"livescore": [event]}
 
 
 def sky(code: int) -> Reply:

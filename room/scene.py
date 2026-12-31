@@ -128,7 +128,7 @@ class Scene:
     @cached_property
     def doing(self) -> Activity:
         """What I do now."""
-        if self.live.match_on:
+        if self.live.playing:
             return Activity.MATCH
         plan = WEEKEND if self.now.weekday() >= 5 else WEEKDAY
         planned = plan[max(hour for hour in plan if hour <= self.now.hour)]

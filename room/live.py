@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 log = logging.getLogger(__name__)
 
 USER = "aightmunam"
-BARCELONA = 133739  # The team's id at TheSportsDB.
+BARCELONA, BARCELONA_NAME = 133739, "Barcelona"  # The team at TheSportsDB.
 SHOWN = 5  # Commits on the PC screen.
 
 COMMITS_URL = (
@@ -25,6 +25,9 @@ WEATHER_URL = (
     "https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.40&current=weather_code"
 )
 MATCH_URL = "https://www.thesportsdb.com/api/v1/json/123/{feed}.php?id={team}"
+SCORES_URL = "https://www.thesportsdb.com/api/v1/json/123/livescore.php?s=Soccer"
+NOT_STARTED = "NS"
+IN_PLAY = {"1H", "HT", "2H", "ET", "BT", "P"}  # Halves, breaks, extra time and penalties.
 
 
 class Weather(StrEnum):
@@ -44,13 +47,31 @@ class Commit(NamedTuple):
     when: datetime
 
 
+class Fixture(NamedTuple):
+    """A Barcelona match in the calendar."""
+
+    home: str
+    away: str
+    start: datetime
+
+
+class Score(NamedTuple):
+    """A Barcelona match on the pitch. Without a live score, `goals` is None."""
+
+    home: str
+    away: str
+    goals: tuple[int, int] | None = None
+    clock: str = ""
+
+
 @dataclass(frozen=True)
 class Live:
     """What the outside world says right now."""
 
     commits: tuple[Commit, ...] = ()
     weather: Weather = Weather.CLEAR
-    match_on: bool = False
+    playing: Score | None = None
+    fixture: Fixture | None = None
 
 
 def get(url: str, token: str | None = None) -> dict[str, Any]:
@@ -95,15 +116,53 @@ def weather_from(code: int) -> Weather:
     return Weather.CLOUDY if code >= 3 else Weather.CLEAR
 
 
-def match_on() -> bool:
-    """Tell if Barcelona play now."""
-    now = datetime.now(UTC)
-    return any(
-        is_playing(datetime.fromisoformat(event["strTimestamp"]).replace(tzinfo=UTC), now)
-        for feed, key in (("eventsnext", "events"), ("eventslast", "results"))
+def upcoming() -> tuple[Fixture, ...]:
+    """The next Barcelona matches."""
+    return calendar("eventsnext", "events")
+
+
+def started() -> tuple[Fixture, ...]:
+    """The last Barcelona matches. One that is on can be here already."""
+    return calendar("eventslast", "results")
+
+
+def calendar(feed: str, key: str) -> tuple[Fixture, ...]:
+    """The Barcelona matches in one feed."""
+    return tuple(
+        Fixture(
+            event["strHomeTeam"],
+            event["strAwayTeam"],
+            datetime.fromisoformat(event["strTimestamp"]).replace(tzinfo=UTC),
+        )
         for event in get(MATCH_URL.format(feed=feed, team=BARCELONA)).get(key) or []
-        if event.get("strTimestamp")
+        if event.get("strTimestamp") and event.get("strPostponed") != "yes"
     )
+
+
+def scoreboard() -> tuple[str, Score] | None:
+    """The status and the score of today's Barcelona match, if the live scores have one."""
+    for event in get(SCORES_URL).get("livescore") or []:
+        if str(BARCELONA) in {event["idHomeTeam"], event["idAwayTeam"]}:
+            status, minute = event["strStatus"], event.get("strProgress")
+            goals = event.get("intHomeScore"), event.get("intAwayScore")
+            return status, Score(
+                event["strHomeTeam"],
+                event["strAwayTeam"],
+                None if None in goals else (int(goals[0]), int(goals[1])),
+                f"{minute}'" if minute and status != "HT" else status,
+            )
+    return None
+
+
+def match_now(
+    planned: tuple[Fixture, ...], board: tuple[str, Score] | None, now: datetime
+) -> Score | None:
+    """The match that is on. The calendar decides until the live scores know more."""
+    if board and board[0] != NOT_STARTED:
+        status, score = board
+        return score if status in IN_PLAY else None
+    on = (Score(match.home, match.away) for match in planned if is_playing(match.start, now))
+    return next(on, None)
 
 
 def is_playing(start: datetime, now: datetime) -> bool:
@@ -123,8 +182,13 @@ def attempt[T](source: Callable[[], T], fallback: T) -> T:
 def load() -> Live:
     """Ask every source."""
     default = Live()
+    now = datetime.now(UTC)
+    none: tuple[Fixture, ...] = ()
+    planned = attempt(upcoming, none) + attempt(started, none)
+    ahead = [match for match in planned if match.start > now]
     return Live(
         attempt(commits, default.commits),
         attempt(weather, default.weather),
-        attempt(match_on, default.match_on),
+        match_now(planned, attempt(scoreboard, None), now),
+        min(ahead, key=lambda match: match.start, default=None),
     )
